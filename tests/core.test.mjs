@@ -27,3 +27,33 @@ test('bathroom priority, filtering, sort, AC body inference and route scores',as
  const w=importRecords(initial(),[{address,suburb:'Sutherland',rent:700,beds:2,baths:1,parking:1,description:'Reverse cycle air conditioning',driveMinutes:5},{address:'2 Example St',suburb:'Sutherland',rent:800,beds:2,baths:2,parking:1,description:'Split-system air conditioning',driveMinutes:15,inspections:[{date:'2026-12-23',start:'09:30',end:'09:50'}]},{address:'3 Example St',rent:650,beds:2,baths:2,description:'No air conditioning'}]).workspace;
  const [a,b,c]=w.properties;assert.equal(a.air,'Yes');assert.equal(c.air,'Unknown');assert(score(b,w.settings).lower>score(a,w.settings).lower);assert.equal(filterProperties(w.properties,{baths:'2+',parking:'1',max:'800',suburb:'Sutherland',air:'Yes'},'rent:asc',w.settings)[0].id,b.id);assert.equal(upcoming(b,new Date('2026-12-22T00:00:00Z')).length,1);assert.equal(upcoming(b,new Date('2026-12-24T00:00:00Z')).length,0);assert.equal(importRecords(w,[{address:b.address,inspections:[{date:'2026-12-23',start:'09:30',end:'09:50'}]}]).workspace.properties[1].inspections.length,1);assert(!eligible({...b,listingStatus:'Leased'},w.settings));
 });
+
+test('personal rating survives source imports and is independent of automated scores',async()=>{
+ const {rateProperty,personalRating,filterProperties}=await import('../public/core.js');
+ const original=importRecords(initial(),[{address,baths:2},{address:'B',baths:1}]).workspace;
+ const id=original.properties[0].id;
+ const rated=rateProperty(original,id,4);
+ assert.equal(personalRating(original.properties[0]),null);
+ assert.equal(personalRating(rated.properties[0]),4);
+ assert.deepEqual(score(original.properties[0],original.settings),score(rated.properties[0],rated.settings));
+ const refreshed=importRecords(rated,[{address,rent:750,rating:1}]).workspace;
+ assert.equal(personalRating(refreshed.properties[0]),4);
+ assert.equal(filterProperties(refreshed.properties,{rating:'3'},'rating:desc',refreshed.settings)[0].id,id);
+ assert.equal(personalRating(rateProperty(refreshed,id,null).properties[0]),null);
+ assert.throws(()=>rateProperty(refreshed,id,6));
+});
+test('property filters combine recorded availability, type, rating, shortlist and transport ceilings',async()=>{
+ const {filterProperties}=await import('../public/core.js');
+ const w=importRecords(initial(),[{address,propertyType:'House',listingStatus:'Available',driveMinutes:20,transitMinutes:40},{address:'B',propertyType:'House',listingStatus:'Available',driveMinutes:20},{address:'C'}]).workspace;
+ Object.assign(w.properties[0],{priority:true,rating:5});
+ Object.assign(w.properties[1],{priority:true,rating:4});
+ assert.deepEqual(filterProperties(w.properties,{status:'Available',propertyType:'House',saved:'Shortlisted',rating:'4',maxDrive:'25',maxTransit:'50'},'rating:desc',w.settings).map(p=>p.address),[address]);
+ assert.deepEqual(filterProperties(w.properties,{status:'Unknown'},'rating:asc',w.settings).map(p=>p.address),['C']);
+});
+test('regional candidates cap at 50 and distinguish unknown eligibility and archived records',async()=>{
+ const {regionalCandidates}=await import('../public/core.js');
+ const w=importRecords(initial(),Array.from({length:52},(_,i)=>({address:'Synthetic '+i,suburb:'Gymea',rent:740,beds:2,baths:i===51?2:1,listingStatus:'Available'}))).workspace;
+ w.properties.push(...importRecords(initial(),[{address:'Review',suburb:'Gymea',rent:740,beds:2},{address:'Leased',suburb:'Gymea',rent:740,beds:2,listingStatus:'Leased'},{address:'Unknown rent',suburb:'Gymea',beds:2,listingStatus:'Available'}]).workspace.properties);
+ const r=regionalCandidates(w.properties,'Sutherland Shire',w.settings);
+ assert.equal(r.candidates.length,50);assert.equal(r.recordedAvailable,52);assert.equal(r.unverified,2);assert.equal(r.candidates[0].baths,2);assert.equal(w.properties.length,55);
+});

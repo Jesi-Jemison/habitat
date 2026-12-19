@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
-    "build": "node --check public/app.js && node --check public/core.js && node --check public/account.js && node --check public/discovery.js",
+    "build": "node --check public/app.js && node --check public/core.js && node --check public/account.js && node --check public/discovery.js && node --check public/verandah.js && node --check public/location.js && node --check public/media.js && node --check public/transit.js",
     "dev": "python3 -m http.server 4173 -d public"
   }
 }

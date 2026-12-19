@@ -1,0 +1,16 @@
+# Habitat — consolidated continuation checkpoint
+
+## Completed implementation
+- Verandah, discovery source register, reviewed manual mail import, account adapter, manual listing media and location panels, and planned transit lookup are incorporated from the merged pull requests.
+- Personal ratings (1–5 or unrated) are separate from automated suitability and are preserved on repeat listing imports. Shortlist controls, availability/type/saved/rating and maximum travel-time filters, precise inspection ordering, configured driving origin, and a ranked top-50 regional candidate view have been implemented.
+- All 36 automated tests and expanded JavaScript syntax checks passed locally. No database migration is required for these backwards-compatible optional workspace fields.
+
+## Release gates and next executable tasks
+1. Confirm production deploy of the current main commit and verify real authenticated workspace load and rating persistence on mobile and desktop; never modify an existing property during QA unless authorised and reversible.
+2. Verify actual server-side TfNSW response, then controlled, revision-safe enrichment. Check existing environment configuration before requesting a key. Do not invent journey estimates or use approximate coordinates as exact.
+3. Verify a genuine rental alert, expected sender and approved dedicated-mailbox scope. Stage and review real alert ingestion; demonstrate idempotence, ownership and conflict protection before enabling recurring processing.
+4. Fill regional candidate shortfalls using permitted sources, verify availability changes, and backfill rights-cleared listing photos, genuine floorplans, checked coordinates, driving and public transport durations. Domain API access is not required or assumed.
+5. Complete filtered multi-marker map and consistent cross-view filters; assess mobile, tablet and desktop layouts and accessibility. Confirm directions and media fallbacks.
+6. Review branch ancestry and equivalent squash-merged content before deleting any old branches. Preserve unique work. Keep release and handover documentation current.
+
+This is a partial engineering checkpoint, not final production acceptance. Existing property and mailbox records, private data counts, private provider details and credentials must stay out of this public repository. Earlier documentation is historical; use this checkpoint for current implementation priorities.

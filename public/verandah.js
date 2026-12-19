@@ -1,4 +1,4 @@
-import {eligible} from './core.js';
+import {regionalCandidates,eligible} from './core.js';
 const paths = {
   "home": "M3 10L12 3L21 10V21H15V14H9V21H3Z",
   "search": "M17 10A7 7 0 1 1 3 10A7 7 0 1 1 17 10M15 15L21 21",
@@ -83,10 +83,13 @@ export function regionIndex(suburb,regions){
 }
 export function regionsPage({settings,properties},card,esc){
   const names=Object.keys(settings.regions);
-  return '<h1>Regions</h1><p>Grouped by recorded suburb, including homes outside your criteria.</p>'+
+  return '<h1>Regions</h1><p>Up to 50 ranked candidates per configured region, based on recorded availability. Check original listings before applying.</p>'+
     [...names,'Other or unknown'].map((name,j)=>{
       const rows=properties.filter(p=>regionIndex(p.suburb,settings.regions)===(j===names.length?-1:j));
-      return `<details class="panel district"><summary>${esc(name)} · ${rows.length}</summary><div class="grid">${rows.map(card).join('')||'<p>No homes recorded here yet.</p>'}</div></details>`;
+      const ranked=j<names.length?regionalCandidates(rows,name,settings):null;
+      const shown=ranked?.candidates??[];
+      const remaining=rows.filter(p=>!shown.some(q=>q.id===p.id));
+      return `<details class="panel district"><summary>${esc(name)} · ${rows.length}</summary>${ranked?`<p>${shown.length} / 50 candidates with recorded availability and known eligibility · ${ranked.unverified} need verification${ranked.recordedAvailable>50?' · '+(ranked.recordedAvailable-50)+' additional recorded matches':''}</p><div class="grid">${shown.map(card).join('')||'<p>No qualifying recorded-available candidates yet.</p>'}</div>`:''}${remaining.length?`<details><summary>${ranked?'Other recorded homes':'Homes needing region review'} · ${remaining.length}</summary><div class="grid">${remaining.map(card).join('')}</div></details>`:''}</details>`;
     }).join('');
 }
 let filtersOpen=false;

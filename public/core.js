@@ -21,7 +21,7 @@ export function detectAir(raw){
 }
 export function cleanRecord(raw){
  if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('Each record must be an object.');
- return {address:str(raw.address),suburb:str(raw.suburb,100),rent:num(raw.rent),beds:num(raw.beds,100),baths:num(raw.baths,100),parking:num(raw.parking,100),air:detectAir(raw),description:str(raw.description,4000),airEvidence:str(raw.airEvidence,500),email:str(raw.email,320),phone:str(raw.phone,100),floorplan:safeURL(raw.floorplan),driveMinutes:num(raw.driveMinutes,600),transitMinutes:num(raw.transitMinutes,600),routeChecked:str(raw.routeChecked,200),listingStatus:['Available','Review','Leased','Withdrawn'].includes(raw.listingStatus)?raw.listingStatus:'',listingChecked:str(raw.listingChecked,10),inspections:cleanInspections(raw.inspections),source:str(raw.source,120)||'Manual',url:safeURL(raw.url),agency:str(raw.agency,200),agent:str(raw.agent,200),notes:str(raw.notes,4000),mailReference:str(raw.mailReference,100)};
+ return {address:str(raw.address),suburb:str(raw.suburb,100),propertyType:str(raw.propertyType,100),rent:num(raw.rent),beds:num(raw.beds,100),baths:num(raw.baths,100),parking:num(raw.parking,100),air:detectAir(raw),description:str(raw.description,4000),airEvidence:str(raw.airEvidence,500),email:str(raw.email,320),phone:str(raw.phone,100),floorplan:safeURL(raw.floorplan),driveMinutes:num(raw.driveMinutes,600),transitMinutes:num(raw.transitMinutes,600),routeChecked:str(raw.routeChecked,200),listingStatus:['Available','Review','Leased','Withdrawn'].includes(raw.listingStatus)?raw.listingStatus:'',listingChecked:str(raw.listingChecked,10),inspections:cleanInspections(raw.inspections),source:str(raw.source,120)||'Manual',url:safeURL(raw.url),agency:str(raw.agency,200),agent:str(raw.agent,200),notes:str(raw.notes,4000),mailReference:str(raw.mailReference,100)};
 }
 function cleanInspections(items){
  if(!Array.isArray(items))return [];
@@ -49,7 +49,7 @@ export function priceBand(p){
  return 'Outside preferred and supplementary range';
 }
 export function score(p,s){
- const region=Object.entries(s.regions).find(([,list])=>list.split(',').some(v=>v.trim().toLowerCase()===p.suburb.toLowerCase()))?.[0];
+ const region=Object.entries(s.regions).find(([,list])=>list.split(',').some(v=>v.trim().toLowerCase()===String(p.suburb??'').trim().toLowerCase()))?.[0];
  const factors=[['Location',20,p.suburb?region==='Sutherland Shire'?1:region?0.7:0.2:null],['Rent',15,p.rent==null?null:Math.max(0,Math.min(1,(s.max-p.rent)/Math.max(1,s.max-s.min)))],['Parking',10,p.parking==null?null:Math.min(p.parking/2,1)],['Bathrooms',35,p.baths==null?null:p.baths>=2?1:0],['Air conditioning',10,!['Yes','No'].includes(p.air)?null:p.air==='Yes'?1:0],['Drive',5,p.driveMinutes==null?null:Math.max(0,1-p.driveMinutes/90)],['Transit',5,p.transitMinutes==null?null:Math.max(0,1-p.transitMinutes/90)]];
  const weighted=factors.map(([k,w,v])=>[k,s.weights?.[k]??w,v]);const total=weighted.reduce((a,[,w])=>a+w,0)||1;const known=weighted.reduce((a,[,w,v])=>a+(v===null?0:w),0);const points=weighted.reduce((a,[,w,v])=>a+(v===null?0:w*v),0);
  return {score:known?Math.round(points/known*100):null,coverage:Math.round(known/total*100),lower:Math.round(points/total*100),upper:Math.round((points+total-known)/total*100),factors:weighted};
@@ -91,6 +91,21 @@ export function upcoming(p,now=new Date()){
  const get=t=>parts.find(x=>x.type===t).value, stamp=get('year')+'-'+get('month')+'-'+get('day')+'T'+get('hour')+':'+get('minute');
  return (p.inspections??[]).filter(i=>i.availability==='Scheduled'&&i.date+'T'+i.end>=stamp).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
 }
+// Personal ratings are user-owned; source imports and automated rescoring never set them.
+export function personalRating(p){return Number.isInteger(p.rating)&&p.rating>=1&&p.rating<=5?p.rating:null}
+export function rateProperty(workspace,id,rating){
+ if(rating!==null&&(!Number.isInteger(rating)||rating<1||rating>5))throw Error('Choose a rating from 1 to 5, or clear it.');
+ const next=structuredClone(workspace),p=next.properties.find(p=>p.id===id);
+ if(!p)throw Error('Property not found.');
+ if(rating===null)delete p.rating;else p.rating=rating;
+ return next;
+}
+export function regionalCandidates(rows,region,settings){
+ const suburbs=String(settings.regions[region]??'').split(/[,\n]/).map(s=>s.trim().toLowerCase()).filter(Boolean);
+ const matching=rows.filter(p=>suburbs.includes(String(p.suburb??'').trim().toLowerCase())&&eligible(p,settings));
+ const verified=matching.filter(p=>p.listingStatus==='Available'&&p.rent!=null&&p.beds!=null);
+ return {candidates:filterProperties(verified,{},'match:desc',settings).slice(0,50),recordedAvailable:verified.length,unverified:matching.length-verified.length};
+}
 export function filterProperties(rows,f={},sort='match:desc',settings=initial().settings,now=new Date()){
  const filtered=rows.filter(p=>{
  for(const key of ['beds','baths','parking'])if(f[key]!==undefined&&f[key]!==''){if(p[key]==null)return false;const v=String(f[key]);if(v.endsWith('+')?p[key]<Number(v.slice(0,-1)):p[key]!==Number(v))return false}
@@ -98,11 +113,16 @@ export function filterProperties(rows,f={},sort='match:desc',settings=initial().
  if(f.max!==undefined&&f.max!==''&&(p.rent==null||p.rent>Number(f.max)))return false;
  if(f.suburb&&p.suburb!==f.suburb)return false;
  if(f.air&&p.air!==f.air)return false;
+ if(f.propertyType&&p.propertyType!==f.propertyType)return false;
+ if(f.status&&(p.listingStatus||'Unknown')!==f.status)return false;
+ if(f.saved==='Saved'&&!p.favourite||f.saved==='Shortlisted'&&!p.priority)return false;
+ if(f.rating&& (personalRating(p)===null||personalRating(p)<Number(f.rating)))return false;
+ for(const [key,field] of [['maxDrive','driveMinutes'],['maxTransit','transitMinutes']])if(f[key]!==undefined&&f[key]!==''&&(p[field]==null||p[field]>Number(f[key])))return false;
  if(f.inspection==='yes'&&!upcoming(p,now).length)return false;
- if(f.region&&!settings.regions[f.region]?.split(',').some(s=>s.trim().toLowerCase()===String(p.suburb).toLowerCase()))return false;
+ if(f.region&&!settings.regions[f.region]?.split(/[,\n]/).some(s=>s.trim().toLowerCase()===String(p.suburb??'').trim().toLowerCase()))return false;
  return true;
  });
  const [key,dir]=sort.split(':'); const factor=dir==='desc'?-1:1;
- const value=p=>key==='match'?score(p,settings).lower:key==='new'?p.created:key==='inspection'?(upcoming(p,now)[0]?.date??null):p[key];
+ const value=p=>key==='match'?score(p,settings).lower:key==='rating'?personalRating(p):key==='new'?p.created:key==='inspection'?(upcoming(p,now)[0] ? upcoming(p,now)[0].date+'T'+upcoming(p,now)[0].start : null):p[key];
  return filtered.sort((a,b)=>{const x=value(a),y=value(b);if(x==null||x==='')return y==null||y===''?0:1;if(y==null||y==='')return -1;return factor*(typeof x==='number'?x-y:String(x).localeCompare(String(y)))});
 }

@@ -1,7 +1,7 @@
 # Habitat | JesicatOS
 
-Rental discovery and inspection planning for Greater Sydney. Initial v0.1.0 candidate, not a completed integrated release.
+Rental discovery and inspection planning for Greater Sydney. Current application is a partially integrated release; see [consolidated continuation checkpoint](docs/CONSOLIDATED_CHECKPOINT.md) for verified implementation and remaining acceptance gates.
 
-Run `npm test`, `npm run build`, then `npm run dev` (Python 3 serves the static application). No dependencies or Actions workflows. The device workspace is explicitly chosen and persists on the same browser only; it is not password-protected. Jesicat account mode fails closed until the reviewed Hyper integration is deployed. Never commit real listing data or mail.
+Run `npm test`, `npm run build`, then `npm run dev` (Python 3 serves the static application). No dependencies or Actions workflows. Device mode persists in the browser only and is not password-protected. Shared account integration requires authenticated production verification. Never commit real listing data, mailbox contents, private coverage reports or credentials.
 
-See [roadmap](docs/ROADMAP.md), [handover](docs/HANDOVER.md), [deployment](docs/DEPLOYMENT.md) and [execution ledger](docs/EXECUTION_LEDGER.md).
+Historical reference: [roadmap](docs/ROADMAP.md), [handover](docs/HANDOVER.md), [deployment](docs/DEPLOYMENT.md), [execution ledger](docs/EXECUTION_LEDGER.md).
