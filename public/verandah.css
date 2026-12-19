@@ -102,3 +102,8 @@ dialog::backdrop{background:#0a212685}
  button,.button,nav a{transition:background-color .15s,box-shadow .15s,transform .15s}
  button:active{transform:scale(.98)}
 }
+
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+.property summary{font-size:14px;color:var(--accent)}
+.property details .actions{margin:0}
+.hero button+button{background:transparent;color:white;border:1px solid #d7ede9}

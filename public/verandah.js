@@ -43,7 +43,7 @@ export function navigation(mode,page){
   const nav=document.getElementById('nav');
   const locked=mode==='locked';
   document.body.classList.toggle('locked',locked);
-  if(locked)dismissed.clear();
+  if(locked){dismissed.clear();filtersOpen=false;}
   nav.hidden=locked;
   const current=({compare:'favourites',applications:'favourites',inspections:'planner'})[page]||page;
   nav.innerHTML=locked?'':primary.map(k=>link(k,k===(primary.includes(current)?current:'more'))).join('')+
@@ -129,8 +129,9 @@ export function finishPage(page,all,selected,esc,regions){
   }
   const empty=main.querySelector('.empty');
   if(empty&&['discover','favourites'].includes(page)){
-    empty.querySelector('[data-action="add"]')?.remove();
-    if(all.length)empty.innerHTML=page==='discover'?'<h2>No matches</h2>Try changing your search or showing homes outside your criteria.':'<h2>No saved homes in this view</h2><a href="#discover">Browse homes</a>';
+    if(!all.length)empty.innerHTML='<h2>No homes yet</h2><p>Add a home or import a list to get started.</p>';
+    else if(page==='favourites'&&!all.some(p=>p.favourite))empty.innerHTML='<h2>No saved homes yet</h2><p>Use the heart to save a home.</p><a href="#discover">Browse homes</a>';
+    else empty.innerHTML=page==='discover'?'<h2>No matches</h2>Try changing your search or showing homes outside your criteria.':'<h2>No saved homes in this view</h2><a href="#discover">Browse homes</a>';
   }
   for(const b of main.querySelectorAll('[data-action="fav"]')){
     const saved=b.textContent.includes('♥');
@@ -139,6 +140,13 @@ export function finishPage(page,all,selected,esc,regions){
   }
   const byId=new Map(all.map(p=>[p.id,p]));
   for(const card of main.querySelectorAll('.property')){
+    const links=card.querySelector('.actions:not(:last-child)');
+    if(links&&links.querySelector('a')){
+      const group=document.createElement('details');
+      group.innerHTML='<summary>Listing links & directions</summary>';
+      links.replaceWith(group);
+      group.append(links);
+    }
     const property=byId.get(card.querySelector('[data-action="detail"]')?.dataset.id);
     card.dataset.region=regionIndex(property?.suburb,regions);
     if(property&&['overview','discover'].includes(page)){

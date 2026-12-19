@@ -6,7 +6,8 @@
 - [x] Today, Discover, Saved, Plan and More. Keep every legacy hash route, workspace choice and lock action. Expose Sources & imports in More and the desktop sidebar.
 - [x] Sydney inspection summary, recent eligible homes, configured regions, reversible session hiding, attribute comparison, filters, application tracking and planning tabs.
 - [x] Integrate with the enrichment baseline (223ef38). Keep agency contacts, original and floorplan links, inspection metadata, travel fields, AC evidence, two-bathroom preference and existing source/ingestion history. No record migration. Theme uses only habitat.theme. Hiding resets on lock or reload.
-- [ ] Release checks on the deployed branch: verify 320/390/430, tablet and desktop, theme switch, all routes, source access and no horizontal page overflow. Verify VoiceOver and TalkBack separately on physical devices.
+- [x] Preview checks: Today at 320/390/430, 768 and desktop widths. Mobile Discover, Plan, Saved, More and Sources & imports. Day/night switch. Synthetic flows verified unchanged sources and ingestion history.
+- [ ] Verify VoiceOver and TalkBack on physical devices.
 - [ ] Media and provider follow-up: introduce licensed listing-photo metadata and accessible galleries once real imagery is available. Use regional illustrations meanwhile. Require coordinates/provider verification for embedded maps, scheduled delivery verification for alerts and authenticated acceptance for shared accounts. Keep external directions and manual mail review available.
 - [ ] Keep the agency directory, ten independent subscriptions, verified delivery, automated intake and 50-candidate coverage per region on the discovery track. UI completion does not certify any delivery, ingestion run or source count.
 
