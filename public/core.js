@@ -40,6 +40,14 @@ export function importRecords(workspace,records){
  return {workspace:next,added,updated,pending};
 }
 export function eligible(p,s){return !['Leased','Withdrawn'].includes(p.listingStatus)&&(p.rent===null||p.rent>=s.min&&p.rent<=s.max)&&(p.beds===null||p.beds>=s.beds)}
+// The broader search includes prices above the preferred $800 ceiling.
+// This is only a price label; it does not claim the other criteria are met.
+export function priceBand(p){
+ if(typeof p.rent!=='number'||!Number.isFinite(p.rent))return 'Price unknown';
+ if(p.rent>800&&p.rent<=850)return 'Supplementary price range';
+ if(p.rent>=600&&p.rent<=800)return 'Preferred price range';
+ return 'Outside preferred and supplementary range';
+}
 export function score(p,s){
  const region=Object.entries(s.regions).find(([,list])=>list.split(',').some(v=>v.trim().toLowerCase()===p.suburb.toLowerCase()))?.[0];
  const factors=[['Location',20,p.suburb?region==='Sutherland Shire'?1:region?0.7:0.2:null],['Rent',15,p.rent==null?null:Math.max(0,Math.min(1,(s.max-p.rent)/Math.max(1,s.max-s.min)))],['Parking',10,p.parking==null?null:Math.min(p.parking/2,1)],['Bathrooms',35,p.baths==null?null:p.baths>=2?1:0],['Air conditioning',10,!['Yes','No'].includes(p.air)?null:p.air==='Yes'?1:0],['Drive',5,p.driveMinutes==null?null:Math.max(0,1-p.driveMinutes/90)],['Transit',5,p.transitMinutes==null?null:Math.max(0,1-p.transitMinutes/90)]];

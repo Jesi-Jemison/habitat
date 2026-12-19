@@ -1,4 +1,4 @@
-import {initial,importRecords,eligible,score,agenda,maps,parseCSV,parseMail,filterProperties,upcoming,safeURL,statuses,intentions,registrations} from './core.js';
+import {initial,importRecords,eligible,score,priceBand,agenda,maps,parseCSV,parseMail,filterProperties,upcoming,safeURL,statuses,intentions,registrations} from './core.js';
 import {connection} from './account.js';
 import {sourceStates,upsertSource,mailFingerprint,emailMetadata,importReviewedMail} from './discovery.js';
 import {dismissed,navigation,today,more,regionsPage,finishPage} from './verandah.js';
@@ -17,7 +17,7 @@ async function connect(quiet=false){const attempt=++connectionAttempt;try{const 
 function nav(){navigation(mode,location.hash.slice(1)||'overview')}
 const button=(label,act,id='',cls='')=>'<button class="'+cls+'" data-action="'+act+'" data-id="'+esc(id)+'">'+esc(label)+'</button>';
 const val=(v,s='')=>v===null||v===undefined||v===''?'Unknown':esc(v)+s;
-const price=p=>p.rent===null?'Rent unknown':'$'+esc(p.rent)+' / wk';
+const price=p=>(p.rent==null?'Rent unknown':'$'+esc(p.rent)+' / wk')+' <small class="muted">'+esc(priceBand(p))+'</small>';
 const heading=(t,s='')=>'<h1>'+t+'</h1>'+(s?'<p class="muted">'+s+'</p>':'');
 const options=(values,current)=>values.map(v=>'<option '+(v===current?'selected':'')+'>'+esc(v)+'</option>').join('');
 const link=(url,label)=>url?'<a class="button" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+label+'</a>':'';
