@@ -17,3 +17,9 @@
 - Dedicated Gmail confirmed signed in. Created and individually verified Habitat parent and all nine nested labels: Discovery, Agencies, Inspections, Applications, Processed, Review, API, Errors, Verification. No existing mail deleted or archived. No rental senders verified yet, so no speculative filters.
 - Domain Sutherland Shire search configured and observed at https://www.domain.com.au/rent/sutherland-shire-nsw/?bedrooms=2-any&price=600-850. Daily alert sign-up opened; Google OAuth account creation/consent blocked by browser security policy. No subscription claimed, no alert delivery, no property records imported. Other sources require setup.
 - Hyper recovered in fresh signed-in tab. Habitat saved as Active, project slug habitat-810b2992; account database confirms exactly one matching project. Repository, website, roadmap and next action linked.
+
+
+## Continuation — 2026-12-19
+- Domain sign-in recovered; account profile verified dedicated Gmail. Daily alert explicitly confirmed by Domain; broader search with no minimum beds was deleted after the original requirement was recovered, and correct 2+ bedroom alert activated. Confirmed 126 results and Edit alert control. Gmail inbox contains the Google sign-in notice, not an actual property alert. Nine nested Habitat labels plus parent confirmed.
+- Recovered and ran existing eight Node tests and syntax build (all passed). Added source register and reviewed manual email import provenance/history, normalized SHA-256 fingerprint replay protection and exclusion of arbitrary non-listing links. Added three tests; 11/11 passed locally and syntax build passed. No real listing or mailbox contents committed.
+- Connected Supabase tool returned only the two CMR projects, not Jesicat Platform. No database writes performed. Hyper existing route recovered; shared account bridge stays fail-closed until a safe, verified deployment.
