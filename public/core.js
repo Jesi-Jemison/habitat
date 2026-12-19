@@ -6,7 +6,7 @@ export const regions = {
 export const statuses=['Not started','Preparing','Submitted','Under review','Additional information requested','Approved','Rejected','Withdrawn','Lease signed'];
 export const intentions=['Undecided','Going','Not going','Attended','Skipped'];
 export const registrations=['Unknown','Not required','Not registered','Registered','Confirmed','Cancelled'];
-export const initial=()=>({version:1,properties:[],pending:[],settings:{min:600,max:850,beds:2,regions:structuredClone(regions),origin:'Sutherland Station, NSW',buffer:10,duration:10},sources:[]});
+export const initial=()=>({version:1,properties:[],pending:[],settings:{min:600,max:850,beds:2,regions:structuredClone(regions),origin:'Sutherland Station, NSW',buffer:10,duration:10,weights:{Location:25,Rent:20,Parking:15,Bathrooms:10,'Air conditioning':10,Drive:10,Transit:10}},sources:[]});
 export const normalAddress=s=>String(s??'').normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ').replace(/\s*([/,])\s*/g,'$1');
 export const safeURL=s=>{try{const u=new URL(s);return ['http:','https:'].includes(u.protocol)&&!u.username&&!u.password?u.href:''}catch{return ''}};
 const str=(s,n=500)=>typeof s==='string'?s.trim().slice(0,n):'';
@@ -31,8 +31,8 @@ export function eligible(p,s){return (p.rent===null||p.rent>=s.min&&p.rent<=s.ma
 export function score(p,s){
  const region=Object.entries(s.regions).find(([,list])=>list.split(',').some(v=>v.trim().toLowerCase()===p.suburb.toLowerCase()))?.[0];
  const factors=[['Location',25,p.suburb?region==='Sutherland Shire'?1:region?0.7:0.2:null],['Rent',20,p.rent===null?null:Math.max(0,Math.min(1,(s.max-p.rent)/Math.max(1,s.max-s.min)))],['Parking',15,p.parking===null?null:Math.min(p.parking/2,1)],['Bathrooms',10,p.baths===null?null:Math.min(p.baths/2,1)],['Air conditioning',10,p.air==='Unknown'?null:p.air==='Yes'?1:0],['Drive',10,null],['Transit',10,null]];
- const known=factors.reduce((a,[,w,v])=>a+(v===null?0:w),0);const points=factors.reduce((a,[,w,v])=>a+(v===null?0:w*v),0);
- return {score:known?Math.round(points/known*100):null,coverage:known,lower:Math.round(points),upper:Math.round(points+100-known),factors};
+ const weighted=factors.map(([k,w,v])=>[k,s.weights?.[k]??w,v]);const total=weighted.reduce((a,[,w])=>a+w,0)||1;const known=weighted.reduce((a,[,w,v])=>a+(v===null?0:w),0);const points=weighted.reduce((a,[,w,v])=>a+(v===null?0:w*v),0);
+ return {score:known?Math.round(points/known*100):null,coverage:Math.round(known/total*100),lower:Math.round(points/total*100),upper:Math.round((points+total-known)/total*100),factors:weighted};
 }
 export function agenda(properties,date,settings){const mins=t=>{const [h,m]=t.split(':').map(Number);return h*60+m};
  const stops=properties.flatMap(p=>p.inspections.filter(i=>i.date===date&&i.intention==='Going'&&i.availability!=='Cancelled').map(i=>({...i,address:p.address,propertyId:p.id}))).sort((a,b)=>a.start.localeCompare(b.start));
@@ -42,3 +42,24 @@ export function agenda(properties,date,settings){const mins=t=>{const [h,m]=t.sp
 }
 export const maps=(origin,destination,mode='driving')=>'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(origin)+'&destination='+encodeURIComponent(destination)+'&travelmode='+mode;
 export function parseCSV(text){const rows=[];let row=[],cell='',quoted=false;for(let i=0;i<text.length;i++){const c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++}else quoted=!quoted;}else if(!quoted&&c===','){row.push(cell);cell=''}else if(!quoted&&c==='\n'){row.push(cell.replace(/\r$/,''));if(row.some(Boolean))rows.push(row);row=[];cell=''}else cell+=c}if(quoted)throw Error('Unclosed CSV quote.');row.push(cell.replace(/\r$/,''));if(row.some(Boolean))rows.push(row);const headers=rows.shift()||[];return rows.map(r=>Object.fromEntries(headers.map((h,i)=>[h.trim(),r[i]??''])))}
+
+// Manual deterministic extraction only; never follows links or embedded instructions.
+// EML encoded/multipart bodies require review instead of guessing.
+export function parseMail(input){
+ const text=String(input??'').slice(0,200000).replace(/\r\n/g,'\n');
+ const headers=text.split('\n\n')[0];
+ if(/content-transfer-encoding:\s*(base64|quoted-printable)|content-type:\s*multipart/i.test(headers))throw Error('Encoded or multipart EML: paste the visible plain-text listing details instead.');
+ const blocks=text.split(/\n(?:-{3,}|={3,})\n|\n(?=Address:\s*[^\n]+)/i).filter(b=>b.trim());
+ const records=[];
+ for(const block of blocks){
+ const field=(name)=>block.match(new RegExp('^'+name+':\\s*([^\\n]+)','im'))?.[1]?.trim()??'';
+ const address=field('Address'); const url=field('Listing URL')||field('URL')||block.match(/https?:\/\/[^\s<>"']+/)?.[0]||'';
+ const rent=field('Rent').match(/\$?\s*([\d,]+)/)?.[1]?.replaceAll(',','')??null;
+ const beds=field('Bedrooms').match(/^\d+/)?.[0]??null;
+ const baths=field('Bathrooms').match(/^\d+/)?.[0]??null;
+ const parking=field('Parking').match(/^\d+/)?.[0]??null;
+ if(address||url)records.push({address,url,rent,beds,baths,parking,suburb:field('Suburb'),agency:field('Agency'),source:field('Source')||'Manual email'});
+ }
+ if(!records.length)records.push({source:'Manual email',notes:'Address and listing URL require manual identification.'});
+ return records;
+}

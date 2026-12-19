@@ -11,3 +11,5 @@
 | 6 CRM | Application status selector and general notes built; agent directory, application history, reviews and integrations pending. |
 | 7 Intelligence | Provider access, scoring weight editing, market analysis and notifications pending. |
 | 8 Release | Six synthetic core tests pass, JS syntax build passes. Full mobile/desktop, production auth, RLS, real ingestion, monitoring verification outstanding. Never activate monitoring before all specified gates. |
+
+Update: first production build Ready and deployment URL browser-verified, external DNS configured but custom HTTPS outstanding. Manual reviewed text/simple EML import and configurable scoring weights implemented and tested. Hyper registration attempted but not persisted. Dedicated Gmail account found; authorised tab switch needs user assistance. Shared account bridge, household schema and real source subscriptions remain release blockers.
