@@ -6,14 +6,14 @@ export const regions = {
 export const statuses=['Not started','Preparing','Submitted','Under review','Additional information requested','Approved','Rejected','Withdrawn','Lease signed'];
 export const intentions=['Undecided','Going','Not going','Attended','Skipped'];
 export const registrations=['Unknown','Not required','Not registered','Registered','Confirmed','Cancelled'];
-export const initial=()=>({version:1,properties:[],pending:[],settings:{min:600,max:850,beds:2,regions:structuredClone(regions),origin:'Sutherland Station, NSW',buffer:10,duration:10,weights:{Location:25,Rent:20,Parking:15,Bathrooms:10,'Air conditioning':10,Drive:10,Transit:10}},sources:[]});
+export const initial=()=>({version:1,properties:[],pending:[],settings:{min:600,max:850,beds:2,regions:structuredClone(regions),origin:'Sutherland Station, NSW',buffer:10,duration:10,weights:{Location:25,Rent:20,Parking:15,Bathrooms:10,'Air conditioning':10,Drive:10,Transit:10}},sources:[],ingestions:[]});
 export const normalAddress=s=>String(s??'').normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ').replace(/\s*([/,])\s*/g,'$1');
 export const safeURL=s=>{try{const u=new URL(s);return ['http:','https:'].includes(u.protocol)&&!u.username&&!u.password?u.href:''}catch{return ''}};
 const str=(s,n=500)=>typeof s==='string'?s.trim().slice(0,n):'';
 const num=(s,max=100000)=>s===null||s===undefined||s===''?null:Number.isFinite(Number(s))&&Number(s)>=0&&Number(s)<=max?Number(s):null;
 export function cleanRecord(raw){
  if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('Each record must be an object.');
- return {address:str(raw.address),suburb:str(raw.suburb,100),rent:num(raw.rent),beds:num(raw.beds,100),baths:num(raw.baths,100),parking:num(raw.parking,100),air:['Yes','No'].includes(raw.air)?raw.air:'Unknown',source:str(raw.source,120)||'Manual',url:safeURL(raw.url),agency:str(raw.agency,200),agent:str(raw.agent,200),notes:str(raw.notes,4000)};
+ return {address:str(raw.address),suburb:str(raw.suburb,100),rent:num(raw.rent),beds:num(raw.beds,100),baths:num(raw.baths,100),parking:num(raw.parking,100),air:['Yes','No'].includes(raw.air)?raw.air:'Unknown',source:str(raw.source,120)||'Manual',url:safeURL(raw.url),agency:str(raw.agency,200),agent:str(raw.agent,200),notes:str(raw.notes,4000),mailReference:str(raw.mailReference,100)};
 }
 export function importRecords(workspace,records){
  if(!Array.isArray(records)||records.length>1000)throw Error('Provide an array of up to 1,000 records.');
@@ -21,9 +21,9 @@ export function importRecords(workspace,records){
  for(const raw of records){const r=cleanRecord(raw);if(!r.address){const fingerprint=JSON.stringify(r);if(!next.pending.some(p=>p.fingerprint===fingerprint)){next.pending.push({id:crypto.randomUUID(),record:r,fingerprint});pending++}continue}
  const key=normalAddress(r.address);
  const old=next.properties.find(p=>normalAddress(p.address)===key);
- const listing={source:r.source,url:r.url,rent:r.rent,seen:new Date().toISOString()};
- if(old){const known=Object.fromEntries(Object.entries(r).filter(([k,v])=>!['notes','source','url'].includes(k)&&v!==null&&v!==''&&v!=='Unknown'));Object.assign(old,known);
- if(!old.listings.some(l=>l.source===listing.source&&l.url===listing.url&&l.rent===listing.rent))old.listings.push(listing);updated++;
+ const listing={source:r.source,url:r.url,rent:r.rent,seen:new Date().toISOString(),...(r.mailReference?{mailReference:r.mailReference}:{})};
+ if(old){const known=Object.fromEntries(Object.entries(r).filter(([k,v])=>!['notes','source','url','mailReference'].includes(k)&&v!==null&&v!==''&&v!=='Unknown'));Object.assign(old,known);
+ if(!old.listings.some(l=>l.source===listing.source&&l.url===listing.url&&l.rent===listing.rent&&l.mailReference===listing.mailReference))old.listings.push(listing);updated++;
  }else{next.properties.push({...r,id:crypto.randomUUID(),created:new Date().toISOString(),listings:[listing],favourite:false,priority:false,application:'Not started',inspections:[]});added++}}
  return {workspace:next,added,updated,pending};
 }
@@ -49,11 +49,12 @@ export function parseMail(input){
  const text=String(input??'').slice(0,200000).replace(/\r\n/g,'\n');
  const headers=text.split('\n\n')[0];
  if(/content-transfer-encoding:\s*(base64|quoted-printable)|content-type:\s*multipart/i.test(headers))throw Error('Encoded or multipart EML: paste the visible plain-text listing details instead.');
- const blocks=text.split(/\n(?:-{3,}|={3,})\n|\n(?=Address:\s*[^\n]+)/i).filter(b=>b.trim());
+ const body=/^(?:Subject|From|To|Message-ID|Date|Content-Type|MIME-Version):/im.test(headers)&&text.includes('\n\n')?text.slice(headers.length+2):text;
+ const blocks=body.split(/\n(?:-{3,}|={3,})\n|\n(?=Address:\s*[^\n]+)/i).filter(b=>b.trim());
  const records=[];
  for(const block of blocks){
  const field=(name)=>block.match(new RegExp('^'+name+':\\s*([^\\n]+)','im'))?.[1]?.trim()??'';
- const address=field('Address'); const url=field('Listing URL')||field('URL')||block.match(/https?:\/\/[^\s<>"']+/)?.[0]||'';
+ const address=field('Address'); const url=field('Listing URL')||field('URL')||'';
  const rent=field('Rent').match(/\$?\s*([\d,]+)/)?.[1]?.replaceAll(',','')??null;
  const beds=field('Bedrooms').match(/^\d+/)?.[0]??null;
  const baths=field('Bathrooms').match(/^\d+/)?.[0]??null;
@@ -63,3 +64,4 @@ export function parseMail(input){
  if(!records.length)records.push({source:'Manual email',notes:'Address and listing URL require manual identification.'});
  return records;
 }
+
