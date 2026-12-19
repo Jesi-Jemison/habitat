@@ -54,3 +54,8 @@ Latest status: custom production URL verified HTTP 200. Hyper registered as Acti
 - [ ] HAB-QA-01 / HAB-REL-01: Regression, accessibility, responsive and production acceptance; merge after refreshing main.
 
 Keep subscription schedules, device/account workspaces, manual selections, transport data and concurrent changes intact. No unverified provider access, listing matches or travel times.
+
+### Manual photo foundation — branch only
+- Implemented a user-reviewed listing-photo association, display on cards, a simple gallery, and regional artwork fallback for expired covers. The user must confirm the listing identity and permission; no acquisition or backfill is automated.
+- Synthetic tests cover exact listing matching, URL validation, duplicate links and preservation during repeat imports. 25 tests and syntax build passed locally.
+- Outstanding before release: browser and accessibility checks, CSP/privacy review, account-sync verification, real licensed images, image acquisition, floorplans, maps, geocoding and full acceptance. Local browser test could not run because the installed Chromium wrapper has no executable. Keep the PR in draft.
