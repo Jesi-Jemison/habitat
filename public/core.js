@@ -1,3 +1,4 @@
+import {stagePhoto} from './media.js';
 export const regions = {
   'Sutherland Shire': 'Sutherland,Kirrawee,Gymea,Gymea Bay,Miranda,Caringbah,Caringbah South,Jannali,Como,Oyster Bay,Kareela,Loftus,Engadine,Yarrawarrah,Bangor,Menai,Bonnet Bay,Taren Point,Sylvania,Sylvania Waters,Woolooware,Cronulla,Burraneer,Lilli Pilli,Yowie Bay,Grays Point,Heathcote,Barden Ridge,Illawong,Alfords Point,Woronora',
   'St George': 'Oatley,Mortdale,Penshurst,Hurstville,South Hurstville,Carlton,Allawah,Kogarah,Kogarah Bay,Beverley Park,Blakehurst,Carss Park,Rockdale,Banksia,Arncliffe,Wolli Creek,Bexley,Bexley North,Kingsgrove,Beverly Hills,Narwee,Ramsgate,Sans Souci,Brighton-Le-Sands',
@@ -35,8 +36,8 @@ export function importRecords(workspace,records){
  const old=next.properties.find(p=>normalAddress(p.address)===key);
  const listing={source:r.source,url:r.url,rent:r.rent,seen:new Date().toISOString(),...(r.mailReference?{mailReference:r.mailReference}:{})};
  if(old){const known=Object.fromEntries(Object.entries(r).filter(([k,v])=>!['notes','source','url','mailReference','inspections'].includes(k)&&v!==null&&v!==''&&v!=='Unknown'));Object.assign(old,known); for(const i of r.inspections)if(!old.inspections.some(j=>j.date===i.date&&j.start===i.start&&j.end===i.end))old.inspections.push(i);
- if(!old.listings.some(l=>l.source===listing.source&&l.url===listing.url&&l.rent===listing.rent&&l.mailReference===listing.mailReference))old.listings.push(listing);updated++;
- }else{next.properties.push({...r,id:crypto.randomUUID(),created:new Date().toISOString(),listings:[listing],favourite:false,priority:false,application:'Not started',inspections:r.inspections});added++}}
+ if(!old.listings.some(l=>l.source===listing.source&&l.url===listing.url&&l.rent===listing.rent&&l.mailReference===listing.mailReference))old.listings.push(listing);stagePhoto(old,raw);updated++;
+ }else{next.properties.push({...r,id:crypto.randomUUID(),created:new Date().toISOString(),listings:[listing],favourite:false,priority:false,application:'Not started',inspections:r.inspections});stagePhoto(next.properties.at(-1),raw);added++}}
  return {workspace:next,added,updated,pending};
 }
 export function eligible(p,s){return !['Leased','Withdrawn'].includes(p.listingStatus)&&(p.rent===null||p.rent>=s.min&&p.rent<=s.max)&&(p.beds===null||p.beds>=s.beds)}

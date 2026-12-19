@@ -87,3 +87,8 @@ Keep subscription schedules, device/account workspaces, manual selections, trans
 - In the connected Chrome browser, an opt-in OpenStreetMap embed loaded map tiles and zoom controls for a synthetic approximate location in the combined preview. The earlier blocked result in another preview environment remains an environment-specific limitation; map coverage depends on checked coordinates.
 - A database-backed transport quota was deployed after a rollback-only test: per-account and global request limits are checked atomically. The Hyper adapter fails closed if the quota service is unavailable. Live TfNSW journey validation is still required.
 - Photography still uses user-reviewed exact-listing URLs; automated rights-cleared acquisition and backfill are not implemented.
+
+### Phase 2 continuation · 20 December 2026
+- Filtered area map for Discover, Saved, regional candidates and the selected inspection day. Derive approximate areas locally from a GeoNames locality index for the configured Sydney suburbs. Keep exact pins exclusive to checked locations. Keep the existing trip planner, filtering and scoring contracts.
+- Stage matching, untracked Domain alert image references privately for review. Do not auto-load candidate URLs or treat an email as permission to reproduce a photograph. Preserve prior media, cover choices and import receipts. Show coverage in Sources & imports.
+- Test duplicate handling, stale associations, filter parity, tile failure fallback, keyboard access and mobile sizing. Recheck main before merge. No new data service or schedule.
