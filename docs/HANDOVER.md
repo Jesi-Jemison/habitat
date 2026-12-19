@@ -8,3 +8,6 @@ Latest checkpoint supersedes earlier blockers: DNS and Hyper registration resolv
 
 ## Continuation checkpoint
 Domain daily alert is confirmed active with the original 2+ bedroom and $600–$850 criteria. There is no need to repeat Domain registration. Verify first real alert and sender before creating a filter. Open the Data Mage source register to record privately owned source records; reviewed mail imports have an ingestion log and fingerprint replay protection. The Hyper bridge is still not installed, and automated Gmail ingestion remains disabled. Existing Hyper workflows must not be triggered without an approved path. Recover further source registrations from the original criteria (Sutherland Shire, St George and Inner West in core.js).
+
+### Follow-up
+All six major portal searches active. Jesicat Platform reconnected and rollback policy tests passed; see SHARED_AUTH_ACCEPTANCE.md. Finish the reviewed Hyper adapter and verify real production sign-in. Gmail readonly adapter stages approved senders only; no schedule, OAuth permission, actual alert format, or ingestion persistence verified. Wait for genuine alert, enable dedicated Google API project only with owner approval, then connect and test without using the primary mailbox.
