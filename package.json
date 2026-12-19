@@ -1,1 +1,11 @@
-{"name":"habitat","version":"0.1.0","private":true,"type":"module","scripts":{"test":"node --test tests/*.test.mjs","build":"node --check public/app.js && node --check public/core.js && node --check public/account.js","dev":"python3 -m http.server 4173 -d public"}}
+{
+  "name": "habitat",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "build": "node --check public/app.js && node --check public/core.js && node --check public/account.js && node --check public/discovery.js",
+    "dev": "python3 -m http.server 4173 -d public"
+  }
+}
