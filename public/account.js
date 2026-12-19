@@ -4,6 +4,15 @@ const endpoint='https://hyper.jesicat.online/api/workspace?habitat=1';
 export class AccountError extends Error{
  constructor(message,status){super(message);this.name='AccountError';this.status=status}
 }
+export async function lookupTransit(propertyId,date){
+ let response;
+ try{response=await fetch(endpoint,{method:'POST',body:JSON.stringify({operation:'transit-lookup',propertyId,date}),credentials:'include',cache:'no-store',signal:AbortSignal.timeout(40000)});}
+ catch{throw new AccountError('Could not reach the transport service. Try again later.',0)}
+ const result=await response.json().catch(()=>null);
+ if(response.status===401)throw new AccountError('Sign in through Hyper to check transport.',401);
+ if(!response.ok||result?.app!=='habitat')throw new AccountError('Transport is unavailable. Try again later.',response.status);
+ return result.journey;
+}
 export async function connection(body){
  let response;
  try{response=await fetch(endpoint,{...(body?{method:'POST',body:JSON.stringify(body)}:{}),credentials:'include',cache:'no-store',signal:AbortSignal.timeout(12000)});}

@@ -1,0 +1,19 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {nextReferenceDay,transitUpdate} from '../public/transit.js';
+
+test('chooses the next Sydney weekday even across weekends and year boundaries',()=>{
+ assert.equal(nextReferenceDay(new Date('2026-12-19T00:00:00Z')),'20261221');
+ assert.equal(nextReferenceDay(new Date('2026-12-31T23:00:00Z')),'20270104');
+});
+test('saves only a valid planned journey bound to the same property and address',()=>{
+ const property={id:'id',address:'10 Example St',suburb:'Miranda',notes:'keep',media:{photos:['x']}};
+ const request={propertyId:'id',address:property.address,suburb:property.suburb,date:'20261221'};
+ const journey={status:'planned',propertyId:'id',referenceDate:'20261221',referenceTime:'08:30',minutes:30,checkedAt:'2026-12-19T00:00:00Z',legs:[]};
+ const updated=transitUpdate(property,journey,request);
+ assert.equal(updated.transitMinutes,30);assert.equal(updated.notes,'keep');assert.deepEqual(updated.media,property.media);
+ assert.equal(updated.transitJourney.accuracy,'building-address estimate');
+ assert.throws(()=>transitUpdate({...property,address:'11 Example St'},journey,request));
+ assert.throws(()=>transitUpdate(property,{...journey,minutes:-1},request));
+ assert.throws(()=>transitUpdate(property,{...journey,referenceDate:'20261222'},request));
+});
