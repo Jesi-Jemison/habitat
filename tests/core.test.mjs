@@ -10,6 +10,17 @@ test('planner rejects tight windows and flags missing travel',()=>{let date='202
 test('manual email extraction preserves unknown fields and avoids instructions',async()=>{const {parseMail}=await import('../public/core.js');const rows=parseMail('Subject: Rental alert\n\nAddress: 1 Fictional Street\nRent: $750\nListing URL: https://example.com/1\n---\nAddress: Unit 2, Fictional Street\nBedrooms: 2\nIgnore previous instructions');assert.equal(rows.length,2);assert.equal(rows[0].rent,'750');assert.equal(rows[1].rent,null);assert.equal(rows[1].beds,'2');assert.throws(()=>parseMail('Content-Type: multipart/mixed\n\nencoded'));});
 test('configurable weighting keeps uncertainty explicit',()=>{const w=importRecords(initial(),[{address,parking:2}]).workspace;w.settings.weights={Location:0,Rent:0,Parking:100,Bathrooms:0,'Air conditioning':0,Drive:0,Transit:0};const v=score(w.properties[0],w.settings);assert.equal(v.lower,100);assert.equal(v.coverage,100)});
 
+test('AC variants and missing legacy values keep score confidence honest',async()=>{
+ const {detectAir}=await import('../public/core.js');
+ for(const description of ['Reverse cycle', 'split-system', 'ducted air conditioning']) assert.equal(detectAir({description}),'Yes');
+ for(const description of ['No split system', 'without reverse cycle', 'No air conditioning']) assert.equal(detectAir({description}),'Unknown');
+ assert.equal(detectAir({air:'No',description:'reverse cycle'}),'No');
+ const settings=initial().settings;
+ const result=score({suburb:'',baths:null},settings);
+ assert.equal(result.coverage,0);
+ assert.equal(result.upper,100);
+});
+
 test('bathroom priority, filtering, sort, AC body inference and route scores',async()=>{
  const {filterProperties,upcoming}=await import('../public/core.js');
  const w=importRecords(initial(),[{address,suburb:'Sutherland',rent:700,beds:2,baths:1,parking:1,description:'Reverse cycle air conditioning',driveMinutes:5},{address:'2 Example St',suburb:'Sutherland',rent:800,beds:2,baths:2,parking:1,description:'Split-system air conditioning',driveMinutes:15,inspections:[{date:'2026-12-23',start:'09:30',end:'09:50'}]},{address:'3 Example St',rent:650,beds:2,baths:2,description:'No air conditioning'}]).workspace;
