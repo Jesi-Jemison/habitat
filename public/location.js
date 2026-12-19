@@ -17,3 +17,15 @@ export function manualLocation(property,latitude,longitude,precision,confirmed){
 export function locationMapLink(property){
  const loc=locationFor(property);return loc?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(loc.latitude+','+loc.longitude):'';
 }
+// OpenStreetMap's interactive share embed is loaded only after a user action.
+// Approximate locations show a wider area without an exact marker.
+export function osmEmbedURL(property){
+ const loc=locationFor(property);if(!loc||Math.abs(loc.latitude)>84.9)return '';
+ const delta=loc.precision==='exact'?0.008:0.04;
+ const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+ const lon=loc.longitude,lat=loc.latitude;
+ const bbox=[clamp(lon-delta,-180,180),clamp(lat-delta,-85,85),clamp(lon+delta,-180,180),clamp(lat+delta,-85,85)].map(n=>n.toFixed(6)).join(',');
+ const params=new URLSearchParams({bbox,layer:'mapnik'});
+ if(loc.precision==='exact')params.set('marker',lat+','+lon);
+ return 'https://www.openstreetmap.org/export/embed.html?'+params.toString();
+}
