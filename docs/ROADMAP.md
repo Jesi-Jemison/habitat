@@ -15,3 +15,10 @@
 Update: first production build Ready and deployment URL browser-verified, external DNS configured but custom HTTPS outstanding. Manual reviewed text/simple EML import and configurable scoring weights implemented and tested. Hyper registration attempted but not persisted. Dedicated Gmail account found; authorised tab switch needs user assistance. Shared account bridge, household schema and real source subscriptions remain release blockers.
 
 Latest status: custom production URL verified HTTP 200. Hyper registered as Active (habitat-810b2992, persisted). Gmail parent + nine nested labels verified. Domain Sutherland Shire search confirmed exact price and bedroom filters; daily alert registration needs user completion of account sign-up/consent, then actual delivery verification. No live automated ingestion. Next: safe reviewed Hyper bridge deployment, test account isolation, Domain account registration and remaining platform searches, Gmail OAuth.
+
+
+### 2026-12-19 continuation
+- Domain: Sutherland Shire, two or more bedrooms, $600–$850/week, daily alert activated using dedicated mailbox; 126 results at verification. Initial broader alert deleted and replaced; no duplicate broad subscription remains. Actual alert delivery and sender not yet verified.
+- Discovery: editable source register and reviewed manual email history, SHA-256 replay prevention and per-listing provenance implemented. Existing device/account workspace formats remain backward compatible.
+- Gmail: mailbox access and all existing labels verified; Google Domain sign-in notice received, not a rental alert. No speculative sender filters. OAuth and server automation remain blocked until authorised.
+- Shared account: recovered existing Hyper route and reviewed proposed Habitat bridge; no deployment of Hyper changes, no verified shared database access in current connector (only CMR projects visible). Do not touch CMR.
