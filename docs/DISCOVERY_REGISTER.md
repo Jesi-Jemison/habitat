@@ -4,7 +4,12 @@ Verified 2026-12-19 (Australia/Sydney). No credentials or private mailbox addres
 | Source | Search | Account | Subscription | Frequency | Sender | Alert received | Imported | Next action |
 |---|---|---|---|---|---|---|---|---|
 | Domain | [Sutherland Shire, 2+ bedrooms, $600–$850](https://www.domain.com.au/rent/sutherland-shire-nsw/?bedrooms=2-any&price=600-850) | Dedicated mailbox confirmed in profile | Active | Daily | Unverified | No | No | Verify real alert sender and delivery; then create filter |
-| Domain | St George; same original criteria | Registered | Not verified | Pending | Unverified | No | No | Configure saved search |
-| Domain | Inner West; same original criteria | Registered | Not verified | Pending | Unverified | No | No | Configure saved search |
+| Domain | [St George, 2+ bedrooms, $600–$850](https://www.domain.com.au/rent/st-george-nsw/?bedrooms=2-any&price=600-850) | Registered | Active | Daily | Unverified | No | No | Verify real delivery and sender |
+| Domain | [Inner West, 2+ bedrooms, $600–$850](https://www.domain.com.au/rent/inner-west-nsw/?bedrooms=2-any&price=600-850) | Registered | Active | Daily | Unverified | No | No | Verify real delivery and sender |
 
 Other portals and agencies: prior roadmap lists these categories, but no complete approved agency/source inventory was located in recovered repository documents. Do not silently extend criteria or claim subscriptions exist. No automatic processing is enabled.
+
+
+All three Domain alerts explicitly confirmed by Domain on 2026-12-19. Filtered results at verification: Sutherland Shire 126, St George 480, Inner West 601. Gmail contains Google account sign-in notices for Domain and Realestate.com.au; no real property alerts observed. Realestate.com.au subscription status is unverified.
+
+Release acceptance: PR #1 squash-merged as b43d529e684eca3ccb4cc2f068bc3a53631ac000. Existing Vercel production deployment FwzjyABiqHbJfhffEo9Uc9TWSKVu was Ready and the custom domain rendered the updated Data Mage screen. Saved the genuine Domain Sutherland Shire source in browser-only workspace. Shared account connection did not open a shared workspace. No new cloud data, synthetic properties, filters or background jobs installed. Hyper existing account project was recovered and update submitted, but save confirmation could not be independently verified due to browser timeout.
