@@ -10,3 +10,5 @@ These are candidate sources, not connected feeds. Do not scrape or bypass access
 | RentBetter | https://rentbetter.com.au | Private | Coverage/alerts unverified |
 | Gumtree | https://www.gumtree.com.au | Private | Alerts and permitted access unverified |
 | Facebook Marketplace | https://www.facebook.com/marketplace | Private | Authorised user access only |
+
+Domain public search tested through ordinary browser UI for Sutherland Shire. Result filters verified; no collection or retention of listing records performed. Alert registration pending.
