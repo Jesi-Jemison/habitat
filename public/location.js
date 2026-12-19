@@ -20,7 +20,7 @@ export function locationMapLink(property){
 // OpenStreetMap's interactive share embed is loaded only after a user action.
 // Approximate locations show a wider area without an exact marker.
 export function osmEmbedURL(property){
- const loc=locationFor(property);if(!loc||Math.abs(loc.latitude)>84.9)return '';
+ const loc=displayLocation(property);if(!loc||Math.abs(loc.latitude)>84.9)return '';
  const delta=loc.precision==='exact'?0.008:0.04;
  const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
  const lon=loc.longitude,lat=loc.latitude;
@@ -28,4 +28,15 @@ export function osmEmbedURL(property){
  const params=new URLSearchParams({bbox,layer:'mapnik'});
  if(loc.precision==='exact')params.set('marker',lat+','+lon);
  return 'https://www.openstreetmap.org/export/embed.html?'+params.toString();
+}
+
+import {suburbs} from './suburbs.js';
+// This fallback is for display only. Never expose it to journey lookup or manual edits.
+export function displayLocation(p){
+ const checked=locationFor(p);
+ if(checked)return checked;
+ const key=String(p?.suburb||'').trim().toLowerCase();
+ if(!Object.hasOwn(suburbs,key))return null;
+ const [latitude,longitude]=suburbs[key];
+ return {latitude,longitude,precision:'approximate',source:'GeoNames',addressKey:addressKey(p.address)};
 }

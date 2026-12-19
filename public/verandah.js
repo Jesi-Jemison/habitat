@@ -81,6 +81,7 @@ const normal=s=>String(s||'').trim().toLowerCase();
 export function regionIndex(suburb,regions){
   return Object.values(regions).findIndex(list=>normal(suburb)&&String(list).split(/[,\n]/).some(x=>normal(x)===normal(suburb)));
 }
+import {mapPanel,bindMap} from './atlas.js';
 export function regionsPage({settings,properties},card,esc){
   const names=Object.keys(settings.regions);
   return '<h1>Regions</h1><p>Up to 50 ranked candidates per configured region, based on recorded availability. Check original listings before applying.</p>'+
@@ -89,7 +90,7 @@ export function regionsPage({settings,properties},card,esc){
       const ranked=j<names.length?regionalCandidates(rows,name,settings):null;
       const shown=ranked?.candidates??[];
       const remaining=rows.filter(p=>!shown.some(q=>q.id===p.id));
-      return `<details class="panel district"><summary>${esc(name)} · ${rows.length}</summary>${ranked?`<p>${shown.length} / 50 candidates with recorded availability and known eligibility · ${ranked.unverified} need verification${ranked.recordedAvailable>50?' · '+(ranked.recordedAvailable-50)+' additional recorded matches':''}</p><div class="grid">${shown.map(card).join('')||'<p>No qualifying recorded-available candidates yet.</p>'}</div>`:''}${remaining.length?`<details><summary>${ranked?'Other recorded homes':'Homes needing region review'} · ${remaining.length}</summary><div class="grid">${remaining.map(card).join('')}</div></details>`:''}</details>`;
+      return `<details class="panel district"><summary>${esc(name)} · ${rows.length}</summary>${mapPanel(rows)}${ranked?`<p>${shown.length} / 50 candidates with recorded availability and known eligibility · ${ranked.unverified} need verification${ranked.recordedAvailable>50?' · '+(ranked.recordedAvailable-50)+' additional recorded matches':''}</p><div class="grid">${shown.map(card).join('')||'<p>No qualifying recorded-available candidates yet.</p>'}</div>`:''}${remaining.length?`<details><summary>${ranked?'Other recorded homes':'Homes needing region review'} · ${remaining.length}</summary><div class="grid">${remaining.map(card).join('')}</div></details>`:''}</details>`;
     }).join('');
 }
 let filtersOpen=false;
@@ -105,6 +106,12 @@ export function finishPage(page,all,selected,esc,regions){
     details.ontoggle=()=>{if(details.isConnected)filtersOpen=details.open};
     details.append(...panel.childNodes);
     panel.replaceWith(details);
+  }
+  if(page==='regions'){
+    main.querySelectorAll('.district').forEach((d,j)=>{
+      const index=j===Object.keys(regions).length?-1:j;
+      bindMap(d.querySelector('.atlas'),all.filter(p=>regionIndex(p.suburb,regions)===index),esc);
+    });
   }
   const title=main.querySelector('h1');
   if(!title)return;
