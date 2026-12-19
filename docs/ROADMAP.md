@@ -77,3 +77,13 @@ Keep subscription schedules, device/account workspaces, manual selections, trans
 - Preview test with a synthetic approximate location: direct navigation to the OSM embed displays zoom controls, but the embed inside Habitat displayed a browser-blocked error. Cause is not yet established; do not merge or claim the map works until the frame and tile requests are verified in the deployed environment.
 - The dedicated mailbox has genuine Domain alerts for all three regions. One inspected HTML alert has image elements, but images include potential tracking and no property/photo association, image rights or automatic import has been verified. Do not reuse links until identity, privacy and permitted usage are checked; do not disturb alert scheduling or mailbox state.
 - 30 Node tests and syntax build pass locally. No production property data was modified. User intends a solution without the Domain API; the experimental API adapter remains inactive.
+
+### TfNSW transport integration checkpoint
+- A separate Hyper draft provides an owner-scoped lookup using the server-only TfNSW key. Habitat has a manual transport check for a future weekday arrival by 8:30am Sydney time, saving the planned building-address estimate only when the workspace revision and address remain unchanged.
+- Synthetic tests cover address matching, account failures, Sydney reference dates and preserving other property fields. Live TfNSW connectivity, provider response matching, rate controls, account-to-account isolation, preview and production acceptance and bulk enrichment remain outstanding. The key is never included in client code.
+- The photography and map branch remains intact. The embedded map preview issue and permissions for real listing photographs still require resolution; do not claim either is complete.
+
+### Release verification update
+- In the connected Chrome browser, an opt-in OpenStreetMap embed loaded map tiles and zoom controls for a synthetic approximate location in the combined preview. The earlier blocked result in another preview environment remains an environment-specific limitation; map coverage depends on checked coordinates.
+- A database-backed transport quota was deployed after a rollback-only test: per-account and global request limits are checked atomically. The Hyper adapter fails closed if the quota service is unavailable. Live TfNSW journey validation is still required.
+- Photography still uses user-reviewed exact-listing URLs; automated rights-cleared acquisition and backfill are not implemented.
