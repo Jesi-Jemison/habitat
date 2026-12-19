@@ -24,3 +24,12 @@ export async function connection(body){
  if(result?.app!=='habitat'||result.mode!=='account'||typeof result.userId!=='string'||(result.revision!==null&&(!Number.isSafeInteger(result.revision)||result.revision<1)))throw new AccountError('Habitat account bridge is not yet connected.',502);
  return result;
 }
+
+export async function checkGmail(){
+ let response;
+ try{response=await fetch(endpoint,{method:'POST',body:JSON.stringify({operation:'gmail-stage'}),credentials:'include',cache:'no-store',signal:AbortSignal.timeout(60000)})}
+ catch{throw new AccountError('Could not reach the private Gmail service.',0)}
+ const r=await response.json().catch(()=>null);
+ if(!response.ok||r?.app!=='habitat'||!Array.isArray(r.items))throw new AccountError(r?.app==='habitat'&&typeof r.error==='string'?r.error:'Private Gmail service unavailable.',response.status);
+ return r;
+}

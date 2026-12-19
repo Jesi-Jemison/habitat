@@ -29,10 +29,13 @@ export function emailMetadata(input){
 export function importReviewedMail(workspace,records,metadata){
  if(!metadata||!/^([a-f0-9]{64})$/.test(metadata.fingerprint))throw Error('Email review is missing its import reference.');
  const existing=workspace.ingestions??[];
- if(existing.some(i=>i.fingerprint===metadata.fingerprint))return {workspace,added:0,updated:0,pending:0,duplicate:true};
+ if(existing.some(i=>i.fingerprint===metadata.fingerprint||(metadata.gmailMessageId&&i.gmailMessageId===metadata.gmailMessageId)||(metadata.messageId&&i.messageId===metadata.messageId)))return {workspace,added:0,updated:0,pending:0,duplicate:true};
  if(!Array.isArray(records)||!records.length)throw Error('Review at least one extracted record.');
+ if(metadata.gmailMessageId&&records.some(r=>!/(?:NSW|New South Wales)\s+\d{4}$/i.test(String(r.address??'').trim())||!canonicalListing(r.url)))throw Error('Review each Gmail candidate: enter its complete NSW address and canonical property listing URL.');
  const id=crypto.randomUUID();
  const result=importRecords(workspace,records.map(r=>({...r,mailReference:id})));
- result.workspace.ingestions=[...existing,{id,fingerprint:metadata.fingerprint,sender:clean(metadata.sender,320),subject:clean(metadata.subject,320),messageId:clean(metadata.messageId,320),receivedAt:clean(metadata.receivedAt,100),processedAt:new Date().toISOString(),status:'Reviewed manual import',added:result.added,updated:result.updated,pending:result.pending}];
+ result.workspace.ingestions=[...existing,{id,fingerprint:metadata.fingerprint,sender:clean(metadata.sender,320),subject:clean(metadata.subject,320),messageId:clean(metadata.messageId,320),receivedAt:clean(metadata.receivedAt,100),processedAt:new Date().toISOString(),status:metadata.gmailMessageId?'Reviewed Gmail import':'Reviewed manual import',...(metadata.gmailMessageId?{gmailMessageId:clean(metadata.gmailMessageId,320)}:{}),added:result.added,updated:result.updated,pending:result.pending}];
  return result;
 }
+
+export function canonicalListing(raw){try{const u=new URL(raw);return u.protocol==='https:'&&!u.username&&!u.password&&!u.search&&!u.hash&&(['domain.com.au','www.domain.com.au'].includes(u.hostname)&&/\d{6,}$/.test(u.pathname)||['realestate.com.au','www.realestate.com.au'].includes(u.hostname)&&/\d{6,}$/.test(u.pathname))}catch{return false}}

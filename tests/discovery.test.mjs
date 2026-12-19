@@ -29,3 +29,13 @@ test('unrelated email URLs never become listing URLs',()=>{
  const r=parseMail('Subject: Security alert\n\nSee https://example.com/account');
  assert.equal(r.length,1);assert.equal(r[0].url,undefined);
 });
+
+test('Gmail reviewed intake requires direct canonical URL and full address; duplicate IDs are retained',async()=>{
+ const {importReviewedMail}=await import('../public/discovery.js');const {initial}=await import('../public/core.js');
+ const meta={fingerprint:'a'.repeat(64),gmailMessageId:'fixture-1',messageId:'fixture-message'};
+ const base=initial();
+ assert.throws(()=>importReviewedMail(base,[{address:'2 Example Street, Miranda',url:'https://tracker.example.com/1'}],meta),/complete NSW address/);
+ const result=importReviewedMail(base,[{address:'2 Example Street, Miranda NSW 2228',url:'https://www.domain.com.au/fixture-12345678'}],meta);
+ assert.equal(result.added,1);assert.equal(result.workspace.ingestions[0].gmailMessageId,'fixture-1');
+ assert(importReviewedMail(result.workspace,[{address:'Other NSW 2228'}],{...meta,fingerprint:'b'.repeat(64)}).duplicate);
+});
