@@ -59,3 +59,9 @@ Keep subscription schedules, device/account workspaces, manual selections, trans
 - Implemented a user-reviewed listing-photo association, display on cards, a simple gallery, and regional artwork fallback for expired covers. The user must confirm the listing identity and permission; no acquisition or backfill is automated.
 - Synthetic tests cover exact listing matching, URL validation, duplicate links and preservation during repeat imports. 25 tests and syntax build passed locally.
 - Outstanding before release: browser and accessibility checks, CSP/privacy review, account-sync verification, real licensed images, image acquisition, floorplans, maps, geocoding and full acceptance. Local browser test could not run because the installed Chromium wrapper has no executable. Keep the PR in draft.
+
+### Domain adapter checkpoint
+- Added an inactive, server-side Domain Listings Management candidate adapter with explicit access gate, fixed API host, exact listing ID and full-address checks, image-host restrictions, separate floorplans and unverified coordinates. It makes no workspace writes and is not connected to an ingestion job. No live API access or image rights have been verified.
+- Domain documents listing-read scopes and agency-level access for full listing details: https://developer.domain.com.au/docs/latest/apis/pkg_listing_management/references/listings_get/ and https://developer.domain.com.au/docs/latest/apis/pkg_listing_management/guides/agency-authorisation/.
+- On a Vercel preview, synthetic device-only property and photo entry were exercised, with layout checked at 320px and 390px. This is not real photo, account sync, cross-browser or full responsive acceptance. Added unavailable-image handling after preview. 27 Node tests and build passed locally.
+- Shared workspace observed at revision 26 while parallel discovery continued. Do not replace it with a stale snapshot. No production record writes or schedule changes were made.
