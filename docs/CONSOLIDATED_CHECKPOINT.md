@@ -14,3 +14,8 @@
 6. Review branch ancestry and equivalent squash-merged content before deleting any old branches. Preserve unique work. Keep release and handover documentation current.
 
 This is a partial engineering checkpoint, not final production acceptance. Existing property and mailbox records, private data counts, private provider details and credentials must stay out of this public repository. Earlier documentation is historical; use this checkpoint for current implementation priorities.
+
+## Production acceptance follow-up
+- Production release was Ready and the custom domain rendered the new interface. Existing shared account loaded; a reversible personal rating save persisted after reload and was restored. Availability filtering returned the expected recorded-available set. Discover had no horizontal document overflow at 390, 768 and 1440 px. This is scoped regression acceptance, not exhaustive device or accessibility QA.
+- A live authenticated transport check returned an unavailable result. No unsupported duration was stored. Added explicit, allowlisted transport failure reasons; the expanded 37-test suite and syntax build pass. Next run another real check with a different exact listing; identify whether address resolution, Central stop resolution or journey matching is blocking it. Do not assume provider success from a successful HTTP request.
+- The previous checkpoint's remaining data coverage, ingestion, multi-marker maps and branch reconciliation gates are still outstanding.

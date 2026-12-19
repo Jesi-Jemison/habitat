@@ -17,3 +17,10 @@ test('saves only a valid planned journey bound to the same property and address'
  assert.throws(()=>transitUpdate(property,{...journey,minutes:-1},request));
  assert.throws(()=>transitUpdate(property,{...journey,referenceDate:'20261222'},request));
 });
+
+test('unavailable journey messages distinguish known causes without exposing provider internals',async()=>{
+ const {unavailableJourneyMessage}=await import('../public/transit.js');
+ assert.match(unavailableJourneyMessage({reason:'address-not-uniquely-matched'}),/building address/);
+ assert.match(unavailableJourneyMessage({reason:'central-not-uniquely-matched'}),/Central Station/);
+ assert.equal(unavailableJourneyMessage({reason:'untrusted arbitrary provider text'}),'No reliable transport result was available for this address.');
+});
