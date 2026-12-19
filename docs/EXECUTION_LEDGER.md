@@ -1,4 +1,11 @@
 # Execution ledger — 2026-12-19
+
+## Post-Verandah recovery — 19 December 2026
+- Recovered main at 28f70cc, preserving Verandah and baseline 223ef38. Shared workspace revision 5 has 42 properties: 1 leased, 2 review and 39 with no explicit availability status. Visibility is not proof of current availability.
+- Read-only aggregates: 42 drive estimates, 0 transit durations, 23 AC yes, 41 agent names, 30 phone numbers, 5 emails, 15 floorplans and 13 inspection sessions. Source register contains six portal searches marked active and ten agencies awaiting confirmation; none has a verified alert sender, recorded receipt or ingestion. Dedicated mailbox checked: no genuine rental alert yet.
+- The existing one-off alert verification is active for 20 December at 07:00 Australia/Sydney; it has not run. No recurring unattended ingestion was enabled.
+- Corrected scoring confidence for missing legacy AC/rent/parking values and recognised reverse-cycle and split-system descriptions conservatively. Negated descriptions remain unknown for review. Synthetic suite: 20 tests pass; build and Verandah syntax checks pass. No live workspace writes.
+- Outstanding: recheck availability and all seven interrupted sweep listings before import, confirm subscriptions, actual message ingestion with owner isolation/replay/conflict tests, sustainable transit provider and verified journey results, regional discovery, production browser QA and deployment. TfNSW Trip Planner supports arrival-based trips and walking legs but requires provider access; do not invent times. Protect notes, favourites and inspection intentions during all future writes.
 - Confirmed no accessible existing Habitat repo and no Habitat schema in shared database.
 - Created empty PUBLIC repository before initial README commit via signed-in GitHub UI. Initial commit 4bab1975617137a9158f2ba2b167c40dcf6724f2.
 - Confirmed shared Jesicat Platform project healthy; reviewed shared standards, project template inventory and actual Elsewhere/Hyper account route pattern.

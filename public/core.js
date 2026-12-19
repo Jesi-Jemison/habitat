@@ -14,8 +14,9 @@ const num=(s,max=100000)=>s===null||s===undefined||s===''?null:Number.isFinite(N
 export function detectAir(raw){
  if(['Yes','No'].includes(raw.air))return raw.air;
  const text=String(raw.description??'');
- const positive=/\b(?:air[ -]?condition(?:ing|ed|er)|a\/c|reverse[ -]cycle (?:air|cooling)|split[ -]system air|ducted air)\b/i;
- if(/\b(?:no|without|not equipped with)\s+(?:air[ -]?condition(?:ing|er)|a\/c)\b/i.test(text))return 'Unknown';
+ const positive=/\b(?:air[ -]?condition(?:ing|ed|er)|a\/c|reverse[ -]cycle(?:\s+(?:air|cooling|system))?|split[ -]system(?:\s+(?:air|cooling))?|ducted air)\b/i;
+ // Conflicting or negated descriptions need human review; they are not evidence of AC.
+ if(/\b(?:no|without|not equipped with|not have|does not have)\s+(?:air[ -]?condition(?:ing|er)|a\/c|reverse[ -]cycle|split[ -]system|ducted air)\b/i.test(text))return 'Unknown';
  return positive.test(text)?'Yes':'Unknown';
 }
 export function cleanRecord(raw){
@@ -41,7 +42,7 @@ export function importRecords(workspace,records){
 export function eligible(p,s){return !['Leased','Withdrawn'].includes(p.listingStatus)&&(p.rent===null||p.rent>=s.min&&p.rent<=s.max)&&(p.beds===null||p.beds>=s.beds)}
 export function score(p,s){
  const region=Object.entries(s.regions).find(([,list])=>list.split(',').some(v=>v.trim().toLowerCase()===p.suburb.toLowerCase()))?.[0];
- const factors=[['Location',20,p.suburb?region==='Sutherland Shire'?1:region?0.7:0.2:null],['Rent',15,p.rent===null?null:Math.max(0,Math.min(1,(s.max-p.rent)/Math.max(1,s.max-s.min)))],['Parking',10,p.parking===null?null:Math.min(p.parking/2,1)],['Bathrooms',35,p.baths==null?null:p.baths>=2?1:0],['Air conditioning',10,p.air==='Unknown'?null:p.air==='Yes'?1:0],['Drive',5,p.driveMinutes==null?null:Math.max(0,1-p.driveMinutes/90)],['Transit',5,p.transitMinutes==null?null:Math.max(0,1-p.transitMinutes/90)]];
+ const factors=[['Location',20,p.suburb?region==='Sutherland Shire'?1:region?0.7:0.2:null],['Rent',15,p.rent==null?null:Math.max(0,Math.min(1,(s.max-p.rent)/Math.max(1,s.max-s.min)))],['Parking',10,p.parking==null?null:Math.min(p.parking/2,1)],['Bathrooms',35,p.baths==null?null:p.baths>=2?1:0],['Air conditioning',10,!['Yes','No'].includes(p.air)?null:p.air==='Yes'?1:0],['Drive',5,p.driveMinutes==null?null:Math.max(0,1-p.driveMinutes/90)],['Transit',5,p.transitMinutes==null?null:Math.max(0,1-p.transitMinutes/90)]];
  const weighted=factors.map(([k,w,v])=>[k,s.weights?.[k]??w,v]);const total=weighted.reduce((a,[,w])=>a+w,0)||1;const known=weighted.reduce((a,[,w,v])=>a+(v===null?0:w),0);const points=weighted.reduce((a,[,w,v])=>a+(v===null?0:w*v),0);
  return {score:known?Math.round(points/known*100):null,coverage:Math.round(known/total*100),lower:Math.round(points/total*100),upper:Math.round((points+total-known)/total*100),factors:weighted};
 }
