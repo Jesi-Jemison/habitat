@@ -43,3 +43,14 @@ Latest status: custom production URL verified HTTP 200. Hyper registered as Acti
 - Major platform setup: all six saved searches active across Domain and Realestate.com.au; dedicated REA mailbox verified, saved-search email notifications on. Search register updated. Wait for real alert and verify sender; agencies remain pending.
 - Shared platform SQL metadata and rollback tests passed. Existing schema retained. Prepared scoped Hyper adapter and client session/revision handling; deployment of Hyper bridge pending approval of its automatic verification workflow.
 - Gmail: read-only transport and review staging prepared and tested but inactive; no approved sender yet, no real ingestion. Google Cloud current project inventory contains unrelated projects; dedicated API project setup pending owner decision. No paid resources or automation activated.
+
+
+## Photography and location augmentation — 19 December 2026
+
+- [ ] HAB-IMG-01: Audit current architecture, data and provider permissions. Baseline: shared revision 5 contains 42 properties; device workspaces may differ.
+- [ ] HAB-IMG-02–05: Safely preserve listing media, implement gallery and backfill verified images with provider permissions.
+- [ ] HAB-MAP-01–05: Select authorised map and geocoding providers; add verified location, discover, region and inspection maps.
+- [ ] HAB-ENR-01–03: Integrate independent, resumable media and location enrichment with existing ingestion and account workspace.
+- [ ] HAB-QA-01 / HAB-REL-01: Regression, accessibility, responsive and production acceptance; merge after refreshing main.
+
+Keep subscription schedules, device/account workspaces, manual selections, transport data and concurrent changes intact. No unverified provider access, listing matches or travel times.
