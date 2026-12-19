@@ -1,3 +1,6 @@
 # Gmail integration
 No OAuth credentials or tokens in source. Investigate existing Google project; enable Gmail API and minimum gmail.readonly scope, verify dedicated-account consent through Google. External OAuth apps in testing may receive seven-day refresh tokens for non-basic scopes (https://developers.google.com/identity/protocols/oauth2). Store tokens encrypted server-side; implement pagination, message/history IDs, idempotency, retry, incremental checkpoint, revocation and manual sync. No live ingestion enabled.
 Manual fallback now supports pasted plain text or simple unencoded EML with review-before-import. Explicit labelled fields only; rejects multipart/encoded EML; not a production provider parser. No credentials or mailbox content stored in source.
+
+
+2026-12-19: Domain Google sign-in notification arrived at the dedicated mailbox, but a genuine property alert has not yet been observed. Sender filters must wait. Reviewed manual import tracks message fingerprint and EML header metadata, references the ingestion record from each listing, and detects exact normalized message replay; metadata is user-supplied, not verified Gmail identity. It does not constitute Gmail API integration or automated ingestion.
