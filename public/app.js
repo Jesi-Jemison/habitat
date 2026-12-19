@@ -76,4 +76,4 @@ document.addEventListener('click',event=>{
 });
 
 // Broken or expired provider images fall back to the Verandah artwork.
-document.addEventListener('error',e=>{if(e.target.matches?.('.property-photo')){e.target.closest('.property')?.removeAttribute('data-photo');e.target.remove()}},true);
+document.addEventListener('error',e=>{if(e.target.matches?.('.property-photo')){e.target.closest('.property')?.removeAttribute('data-photo');e.target.remove()}else if(e.target.matches?.('.photo-gallery img')){const message=document.createElement('span');message.className='photo-unavailable';message.textContent='Photo unavailable';e.target.replaceWith(message)}},true);
