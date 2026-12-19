@@ -22,3 +22,8 @@ Latest status: custom production URL verified HTTP 200. Hyper registered as Acti
 - Discovery: editable source register and reviewed manual email history, SHA-256 replay prevention and per-listing provenance implemented. Existing device/account workspace formats remain backward compatible.
 - Gmail: mailbox access and all existing labels verified; Google Domain sign-in notice received, not a rental alert. No speculative sender filters. OAuth and server automation remain blocked until authorised.
 - Shared account: recovered existing Hyper route and reviewed proposed Habitat bridge; no deployment of Hyper changes, no verified shared database access in current connector (only CMR projects visible). Do not touch CMR.
+
+### Follow-up after account connections restored
+- Major platform setup: all six saved searches active across Domain and Realestate.com.au; dedicated REA mailbox verified, saved-search email notifications on. Search register updated. Wait for real alert and verify sender; agencies remain pending.
+- Shared platform SQL metadata and rollback tests passed. Existing schema retained. Prepared scoped Hyper adapter and client session/revision handling; deployment of Hyper bridge pending approval of its automatic verification workflow.
+- Gmail: read-only transport and review staging prepared and tested but inactive; no approved sender yet, no real ingestion. Google Cloud current project inventory contains unrelated projects; dedicated API project setup pending owner decision. No paid resources or automation activated.

@@ -1,8 +1,16 @@
-// The Hyper bridge is deliberately fail-closed until the Habitat route is deployed.
+// Auth remains in Hyper's secure, HttpOnly shared cookies. No tokens are
+// stored in Habitat or passed to its browser JavaScript.
 const endpoint='https://hyper.jesicat.online/api/workspace?habitat=1';
+export class AccountError extends Error{
+ constructor(message,status){super(message);this.name='AccountError';this.status=status}
+}
 export async function connection(body){
- const response=await fetch(endpoint,{...(body?{method:'POST',body:JSON.stringify(body)}:{}),credentials:'include',cache:'no-store',signal:AbortSignal.timeout(12000)});
- const data=await response.json().catch(()=>null);
- if(!response.ok||data?.app!=='habitat'||data?.mode!=='account'||typeof data.userId!=='string')throw Error('Habitat account bridge is not connected. Sign in through Hyper when the bridge is enabled.');
- return data;
+ let response;
+ try{response=await fetch(endpoint,{...(body?{method:'POST',body:JSON.stringify(body)}:{}),credentials:'include',cache:'no-store',signal:AbortSignal.timeout(12000)});}
+ catch{throw new AccountError('Could not reach your Jesicat account. Try again or open Hyper account settings.',0)}
+ const result=await response.json().catch(()=>null);
+ if(response.status===401)throw new AccountError('Sign in through Hyper to open your private Habitat workspace.',401);
+ if(!response.ok)throw new AccountError(result?.app==='habitat'&&typeof result.error==='string'?result.error:'Habitat account sync is not available. Try again later.',response.status);
+ if(result?.app!=='habitat'||result.mode!=='account'||typeof result.userId!=='string'||(result.revision!==null&&(!Number.isSafeInteger(result.revision)||result.revision<1)))throw new AccountError('Habitat account bridge is not yet connected.',502);
+ return result;
 }
