@@ -110,3 +110,5 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
 
 .property[data-photo="yes"]:before{display:none}.property-photo{display:block;width:calc(100% + 32px);margin:0 -16px 14px;aspect-ratio:16/9;object-fit:cover;background:var(--soft)}
 .photo-gallery{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory}.photo-gallery a{flex:0 0 min(80%,480px);scroll-snap-align:start}.photo-gallery img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:var(--soft)}
+
+.photo-unavailable{display:grid;place-items:center;aspect-ratio:4/3;background:var(--soft);color:var(--ink)}
