@@ -43,3 +43,37 @@ Latest status: custom production URL verified HTTP 200. Hyper registered as Acti
 - Major platform setup: all six saved searches active across Domain and Realestate.com.au; dedicated REA mailbox verified, saved-search email notifications on. Search register updated. Wait for real alert and verify sender; agencies remain pending.
 - Shared platform SQL metadata and rollback tests passed. Existing schema retained. Prepared scoped Hyper adapter and client session/revision handling; deployment of Hyper bridge pending approval of its automatic verification workflow.
 - Gmail: read-only transport and review staging prepared and tested but inactive; no approved sender yet, no real ingestion. Google Cloud current project inventory contains unrelated projects; dedicated API project setup pending owner decision. No paid resources or automation activated.
+
+
+## Photography and location augmentation — 19 December 2026
+
+- [ ] HAB-IMG-01: Audit current architecture, data and provider permissions. Baseline: shared revision 5 contains 42 properties; device workspaces may differ.
+- [ ] HAB-IMG-02–05: Safely preserve listing media, implement gallery and backfill verified images with provider permissions.
+- [ ] HAB-MAP-01–05: Select authorised map and geocoding providers; add verified location, discover, region and inspection maps.
+- [ ] HAB-ENR-01–03: Integrate independent, resumable media and location enrichment with existing ingestion and account workspace.
+- [ ] HAB-QA-01 / HAB-REL-01: Regression, accessibility, responsive and production acceptance; merge after refreshing main.
+
+Keep subscription schedules, device/account workspaces, manual selections, transport data and concurrent changes intact. No unverified provider access, listing matches or travel times.
+
+### Manual photo foundation — branch only
+- Implemented a user-reviewed listing-photo association, display on cards, a simple gallery, and regional artwork fallback for expired covers. The user must confirm the listing identity and permission; no acquisition or backfill is automated.
+- Synthetic tests cover exact listing matching, URL validation, duplicate links and preservation during repeat imports. 25 tests and syntax build passed locally.
+- Outstanding before release: browser and accessibility checks, CSP/privacy review, account-sync verification, real licensed images, image acquisition, floorplans, maps, geocoding and full acceptance. Local browser test could not run because the installed Chromium wrapper has no executable. Keep the PR in draft.
+
+### Domain adapter checkpoint
+- Added an inactive, server-side Domain Listings Management candidate adapter with explicit access gate, fixed API host, exact listing ID and full-address checks, image-host restrictions, separate floorplans and unverified coordinates. It makes no workspace writes and is not connected to an ingestion job. No live API access or image rights have been verified.
+- Domain documents listing-read scopes and agency-level access for full listing details: https://developer.domain.com.au/docs/latest/apis/pkg_listing_management/references/listings_get/ and https://developer.domain.com.au/docs/latest/apis/pkg_listing_management/guides/agency-authorisation/.
+- On a Vercel preview, synthetic device-only property and photo entry were exercised, with layout checked at 320px and 390px. This is not real photo, account sync, cross-browser or full responsive acceptance. Added unavailable-image handling after preview. 27 Node tests and build passed locally.
+- Shared workspace observed at revision 26 while parallel discovery continued. Do not replace it with a stale snapshot. No production record writes or schedule changes were made.
+
+### Location and provider review
+- Added manually checked/approximate coordinate fields bound to the current property address, external map link, and tests for stale addresses and repeat-import preservation. Approximate locations are never fed into travel calculations. Synthetic preview save and display verified in device-only mode; interactive maps and geocoding remain unimplemented.
+- Domain's documented free Listings Management package is for agency/CRM integrations; no free entitlement for personal cross-agency rental search and image rights has been established. Developer registration requires a corporate email. Contact Domain before relying on access. See https://developer.domain.com.au/docs/latest/support/faq/ and https://developer.domain.com.au/docs/latest/apis/pkg_listing_management/.
+- Maps options: MapTiler offers free API keys with quotas and attribution requirements; Google Maps Embed has no usage charge but needs an API key and billing account. Provider terms, geocoding retention and approval remain open. No paid plan activated.
+- 29 Node tests and build pass. No live workspace or scheduled automation changed.
+
+### Key-free map and alert investigation
+- Added an opt-in OpenStreetMap share iframe for manually checked property coordinates. Exact locations receive a pin; approximate locations use a wider area with no pin. The map only loads after a user action and displays attribution. Existing external directions remain available.
+- Preview test with a synthetic approximate location: direct navigation to the OSM embed displays zoom controls, but the embed inside Habitat displayed a browser-blocked error. Cause is not yet established; do not merge or claim the map works until the frame and tile requests are verified in the deployed environment.
+- The dedicated mailbox has genuine Domain alerts for all three regions. One inspected HTML alert has image elements, but images include potential tracking and no property/photo association, image rights or automatic import has been verified. Do not reuse links until identity, privacy and permitted usage are checked; do not disturb alert scheduling or mailbox state.
+- 30 Node tests and syntax build pass locally. No production property data was modified. User intends a solution without the Domain API; the experimental API adapter remains inactive.
