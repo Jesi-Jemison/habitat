@@ -10,6 +10,7 @@ export async function lookupTransit(propertyId,date){
  catch{throw new AccountError('Could not reach the transport service. Try again later.',0)}
  const result=await response.json().catch(()=>null);
  if(response.status===401)throw new AccountError('Sign in through Hyper to check transport.',401);
+ if(response.status===429)throw new AccountError('Transport check limit reached. Please try again later.',429);
  if(!response.ok||result?.app!=='habitat')throw new AccountError('Transport is unavailable. Try again later.',response.status);
  return result.journey;
 }
