@@ -1,5 +1,10 @@
 # Execution ledger — 2026-12-19
 
+## Reviewed listing import
+- On 19 December, the owner approved importing six previously checked Domain listings. Added five at $800 or less and one at $810 using a revision-guarded, duplicate-checked append; live readback confirmed revision 6 and 48 total records. Existing workspace data was retained. The seventh listing was excluded because Domain displayed deposit taken. The six pages showed no scheduled inspections at the time of checking. No transport durations were invented.
+- Price display distinguishes the $600–$800 preferred price range from the $801–$850 supplementary range. This label only describes price; it does not certify a full match, availability or other criteria.
+- TfNSW adapter remains disconnected pending a provider key, verified coordinates and a Central Station stop ID. Continue source-backed discovery, real-provider testing, acceptance, safe ingestion and production verification.
+
 ## Post-Verandah recovery — 19 December 2026
 - Recovered main at 28f70cc, preserving Verandah and baseline 223ef38. Shared workspace revision 5 has 42 properties: 1 leased, 2 review and 39 with no explicit availability status. Visibility is not proof of current availability.
 - Read-only aggregates: 42 drive estimates, 0 transit durations, 23 AC yes, 41 agent names, 30 phone numbers, 5 emails, 15 floorplans and 13 inspection sessions. Source register contains six portal searches marked active and ten agencies awaiting confirmation; none has a verified alert sender, recorded receipt or ingestion. Dedicated mailbox checked: no genuine rental alert yet.
