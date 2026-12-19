@@ -1,0 +1,2 @@
+# Security
+Private by default. Public source only. Do not commit emails, housing records, OAuth secrets, exports or credentials. Device mode uses origin-local storage, not an encrypted vault or shared workspace. Account integration must use Hyper host-only cookies, exact origin CORS, authenticated Supabase requests and row-level owner checks. Do not reuse another application's dataset. Report security issues privately to the project owner.

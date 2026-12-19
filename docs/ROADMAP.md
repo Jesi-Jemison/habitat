@@ -1,0 +1,13 @@
+# Roadmap
+
+| Phase | Status / next executable step |
+|---|---|
+| 0 Foundation | Public repo created; shared Supabase project and Hyper bridge investigated. Verify deployment, account route, private schema, Hyper registration. |
+| 1 Discovery | Manual entry and structured imports implemented/tested locally. Actual subscriptions, agency directory, initial collection, Gmail labels/filter setup pending authenticated browser access. |
+| 2 Core | Device-mode overview, register, detail, favourites and comparison implemented. Cloud sync, shared household, embedded map and responsive visual test pending. |
+| 3 Inspections | Session status, date-specific sorted agenda, manual inter-stop duration and timing warnings built. Route optimisation, maps, itinerary sharing, calendars and actual routing pending. |
+| 4 Automation | Gmail OAuth, mail extraction, source adapters, queue, ingestion endpoint and real alert tests not completed. No schedules active. |
+| 5 Location | Google Maps directions link only; Locus, predicted Saturday driving, Central transit data, cache and estimates pending. |
+| 6 CRM | Application status selector and general notes built; agent directory, application history, reviews and integrations pending. |
+| 7 Intelligence | Provider access, scoring weight editing, market analysis and notifications pending. |
+| 8 Release | Six synthetic core tests pass, JS syntax build passes. Full mobile/desktop, production auth, RLS, real ingestion, monitoring verification outstanding. Never activate monitoring before all specified gates. |

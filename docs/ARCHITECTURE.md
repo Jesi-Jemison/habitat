@@ -1,0 +1,4 @@
+# Architecture
+Static ES modules on Vercel with no dependencies. Home, discovery, comparison, inspections, planner, applications, Data Mage and settings. Explicit browser-local mode supports independent work. Device data is not sent to the account service. Account adapter checks the app identity before accepting data. No second sign-in service.
+
+Existing Hyper route /api/workspace uses host-only cookies and exact-origin CORS for apps such as Elsewhere. Proposed bridge endpoint ?habitat=1 must verify exact habitat origin, account session and authenticated request; never fall through to Hyper data. The migration stores a revisioned per-user workspace in habitat.workspaces, using security-invoker RPCs and RLS. This is a transitional snapshot, not the requested final normalised shared-household model. Add relational property/listing/source tables and membership only after isolation and migration design verification.

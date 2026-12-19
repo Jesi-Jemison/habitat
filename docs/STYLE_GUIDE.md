@@ -1,0 +1,2 @@
+# Style
+Provisional visual direction pending owner review: warm off-white #f5f3ed canvas, #fffefa surfaces, deep evergreen #203832 ink, #386c56 accent, #d9ddd2 borders, #993f35 warnings. System sans serif, 14px cards, 44px minimum controls, visible focus, narrow-screen scrolling navigation and stacked cards. Australian English, explicit unknowns. Full asset/icon pack and visual QA outstanding. See Jesicat Standards for canonical rules.

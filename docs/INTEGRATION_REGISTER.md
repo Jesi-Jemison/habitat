@@ -1,0 +1,2 @@
+# Integration status
+Hyper: existing account bridge pattern found, Habitat route and project registration pending. Locus: existing schema found; route/geocoding access pending. Tempus and Bullet: future approved integrations. Supabase: existing shared Jesicat Platform only. Gmail: OAuth pending. Vercel: target habitat.jesicat.online; verify deployment record. No paid integration or scheduling authorised.

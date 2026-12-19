@@ -1,0 +1,2 @@
+# Email subscriptions
+Status: not verified. Configure separate Sutherland Shire, St George and Inner West searches on eligible platforms, residential rentals $600–850/week, minimum 2 bedrooms, immediate or daily alerts; optional features not exclusions. Use the dedicated mailbox from private configuration only. Record provider, saved search, frequency, actual delivery and blocker privately. No claimed activations.

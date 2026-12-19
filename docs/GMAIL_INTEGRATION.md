@@ -1,0 +1,2 @@
+# Gmail integration
+No OAuth credentials or tokens in source. Investigate existing Google project; enable Gmail API and minimum gmail.readonly scope, verify dedicated-account consent through Google. External OAuth apps in testing may receive seven-day refresh tokens for non-basic scopes (https://developers.google.com/identity/protocols/oauth2). Store tokens encrypted server-side; implement pagination, message/history IDs, idempotency, retry, incremental checkpoint, revocation and manual sync. No live ingestion enabled.
