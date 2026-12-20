@@ -24,3 +24,12 @@ test('unavailable journey messages distinguish known causes without exposing pro
  assert.match(unavailableJourneyMessage({reason:'central-not-uniquely-matched'}),/Central Station/);
  assert.equal(unavailableJourneyMessage({reason:'untrusted arbitrary provider text'}),'No reliable transport result was available for this address.');
 });
+
+test('batch selects at most five missing active journeys in filtered order and skips attempted IDs',async()=>{
+ const {nextTransitBatch}=await import('../public/transit.js');
+ const row=id=>({id,address:'Example St',suburb:'Miranda',transitMinutes:null});
+ const rows=[{...row('known'),transitMinutes:25},{...row('leased'),listingStatus:'Leased'},row('tried'),{...row('bad'),suburb:''},...Array.from({length:7},(_,i)=>row(String(i)))];
+ assert.deepEqual(nextTransitBatch(rows,new Set(['tried']),99).map(p=>p.id),['0','1','2','3','4']);
+ assert.deepEqual(nextTransitBatch(rows,new Set(['tried','0']),2).map(p=>p.id),['1','2']);
+ assert.deepEqual(nextTransitBatch(rows,new Set(),0),[]);
+});

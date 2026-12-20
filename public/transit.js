@@ -25,3 +25,9 @@ export function unavailableJourneyMessage(journey){
  };
  return Object.hasOwn(messages,journey?.reason)?messages[journey.reason]:'No reliable transport result was available for this address.';
 }
+
+// A bounded batch follows the current filtered order, never overwrites existing
+// journey values, and skips unavailable/deactivated listings.
+export function nextTransitBatch(properties,attempted=new Set(),limit=5){
+ return properties.filter(p=>p?.id&&p.address?.trim()&&p.suburb?.trim()&&p.transitMinutes==null&&!['Leased','Withdrawn'].includes(p.listingStatus)&&!attempted.has(p.id)).slice(0,Math.max(0,Math.min(5,Number.isInteger(limit)?limit:5)));
+}
