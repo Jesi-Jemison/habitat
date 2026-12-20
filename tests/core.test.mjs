@@ -57,3 +57,15 @@ test('regional candidates cap at 50 and distinguish unknown eligibility and arch
  const r=regionalCandidates(w.properties,'Sutherland Shire',w.settings);
  assert.equal(r.candidates.length,50);assert.equal(r.recordedAvailable,52);assert.equal(r.unverified,2);assert.equal(r.candidates[0].baths,2);assert.equal(w.properties.length,55);
 });
+
+test('canonical address formatting deduplicates alert imports without changing verified property identity',async()=>{
+ const {normalAddress}=await import('../public/core.js');
+ const a='2/10 Example Street, Miranda, NSW 2228',b='2 / 10 Example St, Miranda NSW 2228';
+ assert.equal(normalAddress(a),normalAddress(b));
+ assert.notEqual(normalAddress(a),normalAddress('3/10 Example St, Miranda NSW 2228'));
+ const w=importRecords(initial(),[{address:a,suburb:'Miranda',rent:750}]).workspace;
+ w.properties[0].location={address:a,precision:'exact'};w.properties[0].favourite=true;
+ const result=importRecords(w,[{address:b,rent:770}]);
+ assert.equal(result.added,0);assert.equal(result.updated,1);assert.equal(result.workspace.properties[0].address,a);
+ assert.equal(result.workspace.properties[0].location.address,a);assert.equal(result.workspace.properties[0].favourite,true);
+});

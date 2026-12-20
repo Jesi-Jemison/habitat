@@ -8,7 +8,13 @@ export const statuses=['Not started','Preparing','Submitted','Under review','Add
 export const intentions=['Undecided','Going','Not going','Attended','Skipped'];
 export const registrations=['Unknown','Not required','Not registered','Registered','Confirmed','Cancelled'];
 export const initial=()=>({version:1,properties:[],pending:[],settings:{min:600,max:850,beds:2,regions:structuredClone(regions),origin:'Sutherland Station, NSW',buffer:10,duration:10,weights:{Location:20,Rent:15,Parking:10,Bathrooms:35,'Air conditioning':10,Drive:5,Transit:5}},sources:[],ingestions:[]});
-export const normalAddress=s=>String(s??'').normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ').replace(/\s*([/,])\s*/g,'$1');
+// Match formatting variants while preserving the exact unit and street number.
+export const normalAddress=s=>String(s??'').normalize('NFKC').trim().toLowerCase()
+ .replace(/\s+/g,' ')
+ .replace(/\bnew south wales(?=\s+\d{4}$)/,'nsw')
+ .replace(/,\s*(?=nsw\s+\d{4}$)/,' ')
+ .replace(/\b(st|rd|ave|pde|cres|dr)(?=\s*,)/g,(_,x)=>({st:'street',rd:'road',ave:'avenue',pde:'parade',cres:'crescent',dr:'drive'}[x]))
+ .replace(/\s*([/,])\s*/g,'$1');
 export const safeURL=s=>{try{const u=new URL(s);return ['http:','https:'].includes(u.protocol)&&!u.username&&!u.password?u.href:''}catch{return ''}};
 const str=(s,n=500)=>typeof s==='string'?s.trim().slice(0,n):'';
 const num=(s,max=100000)=>s===null||s===undefined||s===''?null:Number.isFinite(Number(s))&&Number(s)>=0&&Number(s)<=max?Number(s):null;
@@ -35,7 +41,7 @@ export function importRecords(workspace,records){
  const key=normalAddress(r.address);
  const old=next.properties.find(p=>normalAddress(p.address)===key);
  const listing={source:r.source,url:r.url,rent:r.rent,seen:new Date().toISOString(),...(r.mailReference?{mailReference:r.mailReference}:{})};
- if(old){const known=Object.fromEntries(Object.entries(r).filter(([k,v])=>!['notes','source','url','mailReference','inspections'].includes(k)&&v!==null&&v!==''&&v!=='Unknown'));Object.assign(old,known); for(const i of r.inspections)if(!old.inspections.some(j=>j.date===i.date&&j.start===i.start&&j.end===i.end))old.inspections.push(i);
+ if(old){const known=Object.fromEntries(Object.entries(r).filter(([k,v])=>!['address','notes','source','url','mailReference','inspections'].includes(k)&&v!==null&&v!==''&&v!=='Unknown'));Object.assign(old,known); for(const i of r.inspections)if(!old.inspections.some(j=>j.date===i.date&&j.start===i.start&&j.end===i.end))old.inspections.push(i);
  if(!old.listings.some(l=>l.source===listing.source&&l.url===listing.url&&l.rent===listing.rent&&l.mailReference===listing.mailReference))old.listings.push(listing);stagePhoto(old,raw);updated++;
  }else{next.properties.push({...r,id:crypto.randomUUID(),created:new Date().toISOString(),listings:[listing],favourite:false,priority:false,application:'Not started',inspections:r.inspections});stagePhoto(next.properties.at(-1),raw);added++}}
  return {workspace:next,added,updated,pending};
@@ -127,3 +133,4 @@ export function filterProperties(rows,f={},sort='match:desc',settings=initial().
  const value=p=>key==='match'?score(p,settings).lower:key==='rating'?personalRating(p):key==='new'?p.created:key==='inspection'?(upcoming(p,now)[0] ? upcoming(p,now)[0].date+'T'+upcoming(p,now)[0].start : null):p[key];
  return filtered.sort((a,b)=>{const x=value(a),y=value(b);if(x==null||x==='')return y==null||y===''?0:1;if(y==null||y==='')return -1;return factor*(typeof x==='number'?x-y:String(x).localeCompare(String(y)))});
 }
+
